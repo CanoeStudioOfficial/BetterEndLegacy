@@ -82,7 +82,7 @@ dependencies {
     implementation "maven.modrinth:nether-api:${propertyString('netherapi_version')}"
     // 含水方块：两个后端都直接接（编译期只用到接口，运行时哪个装了走哪个）
     compileOnly rfg.deobf('curse.maven:fluidlogged-api-485654:8445863')
-
+    implementation rfg.deobf("curse.maven:patchouli-rofl-edition-905159:6178311")
     // Example - Deobfuscating dependencies:
     // rfg.deobf('curse.maven:had-enough-items-557549:4543375')
     // By wrapping a dependency descriptor in rfg.deobf() method call, the dependency is queued for deobfuscation
