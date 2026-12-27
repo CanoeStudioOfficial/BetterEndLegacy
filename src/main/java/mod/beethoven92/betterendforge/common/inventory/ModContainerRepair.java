@@ -1,6 +1,11 @@
 package mod.beethoven92.betterendforge.common.inventory;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import mod.beethoven92.betterendforge.common.block.template.EndAnvilBlock;
+import mod.beethoven92.betterendforge.common.interfaces.ExtendedRepairContainer;
 import mod.beethoven92.betterendforge.common.recipes.AnvilSmithingRecipe;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -16,10 +21,11 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
-public class ModContainerRepair extends net.minecraft.inventory.ContainerRepair {
+public class ModContainerRepair extends net.minecraft.inventory.ContainerRepair implements ExtendedRepairContainer {
     private final World world;
     private final BlockPos pos;
     private AnvilSmithingRecipe currentRecipe;
+    private List<AnvilSmithingRecipe> availableRecipes = Collections.emptyList();
     private boolean suppressingUpdate;
 
     public ModContainerRepair(InventoryPlayer p_i45806_1_, World p_i45806_2_, EntityPlayer p_i45806_3_) {
@@ -94,23 +100,72 @@ public class ModContainerRepair extends net.minecraft.inventory.ContainerRepair 
     private boolean tryAnvilSmithing() {
         IBlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof EndAnvilBlock)) {
+            availableRecipes = Collections.emptyList();
+            currentRecipe = null;
             return false;
         }
         int anvilLevel = ((EndAnvilBlock) state.getBlock()).getLevel();
         InventoryCrafting inv = createCraftInventory();
+        List<AnvilSmithingRecipe> matches = new ArrayList<>();
         for (IRecipe recipe : ForgeRegistries.RECIPES.getValuesCollection()) {
             if (recipe instanceof AnvilSmithingRecipe) {
                 AnvilSmithingRecipe smithing = (AnvilSmithingRecipe) recipe;
                 if (smithing.matchesAnvil(inv, world, anvilLevel)) {
-                    currentRecipe = smithing;
-                    maximumCost = 0;
-                    materialCost = 0;
-                    getSlot(2).putStack(smithing.getCraftingResult(inv));
-                    return true;
+                    matches.add(smithing);
                 }
             }
         }
-        return false;
+        if (matches.isEmpty()) {
+            availableRecipes = Collections.emptyList();
+            currentRecipe = null;
+            return false;
+        }
+        availableRecipes = matches;
+        if (currentRecipe == null || !matches.contains(currentRecipe)) {
+            currentRecipe = matches.get(0);
+        }
+        maximumCost = 0;
+        materialCost = 0;
+        getSlot(2).putStack(currentRecipe.getCraftingResult(inv));
+        return true;
+    }
+
+    @Override
+    public void be_updateCurrentRecipe(AnvilSmithingRecipe recipe) {
+        if (recipe == null || !availableRecipes.contains(recipe)) {
+            return;
+        }
+        currentRecipe = recipe;
+        InventoryCrafting inv = createCraftInventory();
+        getSlot(2).putStack(recipe.getCraftingResult(inv));
+        maximumCost = 0;
+        materialCost = 0;
+    }
+
+    @Override
+    public AnvilSmithingRecipe be_getCurrentRecipe() {
+        return currentRecipe;
+    }
+
+    @Override
+    public List<AnvilSmithingRecipe> be_getRecipes() {
+        return availableRecipes;
+    }
+
+    @Override
+    public boolean enchantItem(EntityPlayer playerIn, int id) {
+        if (availableRecipes.size() > 1) {
+            if (id == 0) {
+                be_nextRecipe();
+            } else if (id == 1) {
+                be_previousRecipe();
+            } else {
+                return false;
+            }
+            detectAndSendChanges();
+            return true;
+        }
+        return super.enchantItem(playerIn, id);
     }
 
     private void takeAnvilSmithingResult(EntityPlayer thePlayer) {
@@ -140,7 +195,7 @@ public class ModContainerRepair extends net.minecraft.inventory.ContainerRepair 
             maximumCost = 0;
             materialCost = 0;
             if (!world.isRemote) {
-                world.playEvent(1030, pos, 0);
+                damageAnvilAfterUse(thePlayer, 0.1F);
             }
         } finally {
             suppressingUpdate = false;
@@ -150,11 +205,12 @@ public class ModContainerRepair extends net.minecraft.inventory.ContainerRepair 
 
     private ItemStack takeVanillaResult(EntityPlayer thePlayer, ItemStack stack) {
         suppressingUpdate = true;
+        float breakChance = 0.12F;
         try {
             if (!thePlayer.capabilities.isCreativeMode) {
                 thePlayer.addExperienceLevel(-maximumCost);
             }
-            ForgeHooks.onAnvilRepair(thePlayer, stack, getSlot(0).getStack(), getSlot(1).getStack());
+            breakChance = ForgeHooks.onAnvilRepair(thePlayer, stack, getSlot(0).getStack(), getSlot(1).getStack());
             IInventory inputSlots = getSlot(0).inventory;
             inputSlots.setInventorySlotContents(0, ItemStack.EMPTY);
             if (materialCost > 0) {
@@ -171,13 +227,25 @@ public class ModContainerRepair extends net.minecraft.inventory.ContainerRepair 
             maximumCost = 0;
             materialCost = 0;
             if (!world.isRemote) {
-                world.playEvent(1030, pos, 0);
+                damageAnvilAfterUse(thePlayer, breakChance);
             }
         } finally {
             suppressingUpdate = false;
         }
         updateRepairOutput();
         return stack;
+    }
+
+    private void damageAnvilAfterUse(EntityPlayer player, float chance) {
+        if (world.isRemote) {
+            return;
+        }
+        IBlockState state = world.getBlockState(pos);
+        if (!player.capabilities.isCreativeMode && state.getBlock() instanceof EndAnvilBlock && player.getRNG().nextFloat() < chance) {
+            ((EndAnvilBlock) state.getBlock()).damageAnvilUse(world, pos, state);
+        } else {
+            world.playEvent(1030, pos, 0);
+        }
     }
 
     @Override

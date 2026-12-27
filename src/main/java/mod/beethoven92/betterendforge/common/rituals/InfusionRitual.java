@@ -50,6 +50,38 @@ public class InfusionRitual implements IInventory
 	{
 		return PEDESTALS_MAP;
 	}
+
+	public static BlockPos socketPos(BlockPos center, int index)
+	{
+		Point point = PEDESTALS_MAP[index];
+		return center.east(point.x).north(point.y);
+	}
+
+	public static boolean[] socketsPresent(World world, BlockPos center)
+	{
+		boolean[] present = new boolean[PEDESTALS_MAP.length];
+		if (world == null || center == null)
+		{
+			return present;
+		}
+		for (int i = 0; i < PEDESTALS_MAP.length; i++)
+		{
+			present[i] = world.getTileEntity(socketPos(center, i)) instanceof PedestalTileEntity;
+		}
+		return present;
+	}
+
+	public static boolean allSocketsPresent(World world, BlockPos center)
+	{
+		for (boolean present : socketsPresent(world, center))
+		{
+			if (!present)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
 	
 	public void configure() 
 	{
@@ -141,6 +173,10 @@ public class InfusionRitual implements IInventory
 			for (PedestalTileEntity catalyst : catalysts) 
 			{
 				catalyst.removeStack(world, world.getBlockState(catalyst.getPos()));
+			}
+			for (net.minecraft.entity.player.EntityPlayerMP player : world.getEntitiesWithinAABB(net.minecraft.entity.player.EntityPlayerMP.class, new net.minecraft.util.math.AxisAlignedBB(worldPos).grow(16.0D))) 
+			{
+				mod.beethoven92.betterendforge.common.advancement.BetterEndTriggers.INFUSION_FINISHED.trigger(player);
 			}
 			this.stop();
 		} 

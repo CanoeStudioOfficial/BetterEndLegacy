@@ -31,6 +31,21 @@ public class MossyDragonBoneBlock extends BlockRotatedPillar {
 		}
 	}
 
+	@Override
+	public net.minecraft.item.Item getItemDropped(IBlockState state, Random rand, int fortune) {
+		return net.minecraft.item.ItemBlock.getItemFromBlock(Blocks.BONE_BLOCK);
+	}
+
+	@Override
+	public boolean canSilkHarvest(World world, BlockPos pos, IBlockState state, net.minecraft.entity.player.EntityPlayer player) {
+		return true;
+	}
+
+	@Override
+	protected net.minecraft.item.ItemStack getSilkTouchDrop(IBlockState state) {
+		return new net.minecraft.item.ItemStack(this, 1, 0);
+	}
+
 	public static boolean canSurvive(IBlockState state, World world, BlockPos pos) {
 		BlockPos blockPos = pos.up();
 		IBlockState blockState = world.getBlockState(blockPos);

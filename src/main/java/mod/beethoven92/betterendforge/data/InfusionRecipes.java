@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.canoestudio.retrofutureupdateaquatic.phantom.PhantomContent;
-import com.google.common.collect.ImmutableMap;
 
 import mod.beethoven92.betterendforge.BetterEnd;
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
@@ -15,12 +14,13 @@ import mod.beethoven92.betterendforge.common.integration.BackportCompat;
 import mod.beethoven92.betterendforge.common.recipes.InfusionRecipe;
 import mod.beethoven92.betterendforge.common.rituals.InfusionRitual;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.EnchantmentData;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Enchantments;
 import net.minecraft.init.Items;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemEnchantedBook;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.ResourceLocation;
@@ -836,7 +836,7 @@ public class InfusionRecipes {
 	
 	private static ItemStack enchBook(Enchantment enchantment, int level) {
 		ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-		EnchantmentHelper.setEnchantments(ImmutableMap.of(enchantment, level), book);
+		ItemEnchantedBook.addEnchantment(book, new EnchantmentData(enchantment, level));
 		return book;
 	}
 

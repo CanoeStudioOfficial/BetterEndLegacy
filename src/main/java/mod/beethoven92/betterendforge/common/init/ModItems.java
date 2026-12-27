@@ -193,6 +193,56 @@ public class ModItems
 		AETERNIUM_ANVIL = registerItem("aeternium_anvil", () -> new EndAnvilItem(ModBlocks.AETERNIUM_ANVIL).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
 		setupRepairMaterials();
 		evt.getRegistry().registerAll(ITEMS.toArray(new Item[0]));
+		setupCreativeTabs();
+	}
+
+	private static void setupCreativeTabs()
+	{
+		java.util.Set<String> blockNames = new java.util.HashSet<>();
+		for (net.minecraft.block.Block block : ModBlocks.BLOCKS)
+		{
+			if (block.getRegistryName() != null)
+			{
+				blockNames.add(block.getRegistryName().getPath());
+			}
+		}
+		for (Item item : ITEMS)
+		{
+			if (item == null || item.getRegistryName() == null)
+			{
+				continue;
+			}
+			net.minecraft.block.Block block = net.minecraft.block.Block.getBlockFromItem(item);
+			if (block != null && block != net.minecraft.init.Blocks.AIR && isNatureBlock(block))
+			{
+				item.setCreativeTab(ModCreativeTabs.NATURE);
+			}
+			else if (blockNames.contains(item.getRegistryName().getPath()))
+			{
+				item.setCreativeTab(ModCreativeTabs.BLOCKS);
+			}
+			else if (item == END_LILY_LEAF || item == END_LILY_LEAF_DRIED)
+			{
+				item.setCreativeTab(ModCreativeTabs.NATURE);
+			}
+			else
+			{
+				item.setCreativeTab(ModCreativeTabs.ITEMS);
+			}
+		}
+	}
+
+	private static boolean isNatureBlock(net.minecraft.block.Block block)
+	{
+		net.minecraft.block.material.Material material = block.getDefaultState().getMaterial();
+		if (material == net.minecraft.block.material.Material.PLANTS || material == net.minecraft.block.material.Material.VINE
+				|| material == net.minecraft.block.material.Material.LEAVES)
+		{
+			return true;
+		}
+		String name = block.getClass().getSimpleName();
+		return name.contains("Plant") || name.contains("Vine") || name.contains("Fur") || name.contains("Anemone")
+				|| name.contains("Lily") || name.contains("Sapling");
 	}
 
 	private static void setupRepairMaterials()

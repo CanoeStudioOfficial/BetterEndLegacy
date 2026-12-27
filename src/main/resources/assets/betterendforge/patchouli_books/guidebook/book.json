@@ -1,0 +1,12 @@
+﻿{
+	"name": "item.betterendforge.guidebook.name",
+	"subtitle": "book.betterendforge.subtitle.name",
+	"landing_text": "book.betterendforge.landing.name",
+	"custom_book_item": "betterendforge:guidebook",
+	"book_texture": "patchouli:textures/gui/book_green.png",
+	"creative_tab": "betterendforge.items",
+	"model": "betterendforge:guidebook",
+	"dont_generate_book": true,
+	"show_progress": false,
+	"version": "0"
+}

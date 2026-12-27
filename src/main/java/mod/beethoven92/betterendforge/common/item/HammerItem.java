@@ -27,8 +27,17 @@ public class HammerItem extends ItemTool {
 		super(attackDamage, attackSpeed, material, Sets.newHashSet());
 		this.knockback = knockback;
 
+		float materialBonus = material.getAttackDamage();
+		if (material == mod.beethoven92.betterendforge.common.item.ModItemTier.THALLASIUM) {
+			materialBonus = 1.5F;
+		} else if (material == mod.beethoven92.betterendforge.common.item.ModItemTier.TERMINITE) {
+			materialBonus = 3.5F;
+		} else if (material == mod.beethoven92.betterendforge.common.item.ModItemTier.AETERNIUM) {
+			materialBonus = 4.5F;
+		}
+
 		ImmutableMultimap.Builder<String, AttributeModifier> builder = ImmutableMultimap.builder();
-		builder.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Weapon modifier", attackDamage + material.getAttackDamage(), 0));
+		builder.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Weapon modifier", attackDamage + materialBonus, 0));
 		builder.put(SharedMonsterAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier", attackSpeed, 0));
 		this.attributeModifiers = builder.build();
 	}
@@ -54,7 +63,8 @@ public class HammerItem extends ItemTool {
 	@Override
 	public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
 		stack.damageItem(1, attacker);
-		if (target != null && attacker != null && this.knockback > 0.0D) {
+		if (target != null && attacker != null && this.knockback > 0.0D
+				&& target.world.rand.nextDouble() >= target.getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).getAttributeValue()) {
 			double dx = target.posX - attacker.posX;
 			double dz = target.posZ - attacker.posZ;
 			double len = Math.sqrt(dx * dx + dz * dz);

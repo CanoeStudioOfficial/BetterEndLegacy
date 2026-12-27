@@ -61,9 +61,41 @@ public class AuroraCrystalBlock extends Block
 		return ModMathHelper.color(r, g, b);
 	}
 
+	@Override
+	public int quantityDropped(Random random)
+	{
+		return 1 + random.nextInt(4);
+	}
+
+	@Override
 	public int quantityDroppedWithBonus(int fortune, Random random)
 	{
-		return this.quantityDropped(random) + random.nextInt(fortune + 1);
+		int count = 1 + random.nextInt(4);
+		if (fortune > 0)
+		{
+			int bonus = Math.max(0, random.nextInt(fortune + 2) - 1);
+			count *= bonus + 1;
+		}
+		return count;
+	}
+
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, net.minecraft.world.IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		Random rand = world instanceof net.minecraft.world.World ? ((net.minecraft.world.World) world).rand : RANDOM;
+		int count = 1 + rand.nextInt(4);
+		if (fortune > 0)
+		{
+			int bonus = Math.max(0, rand.nextInt(fortune + 2) - 1);
+			count *= bonus + 1;
+		}
+		drops.add(new ItemStack(ModItems.CRYSTAL_SHARDS, count));
+	}
+
+	@Override
+	public boolean canSilkHarvest(net.minecraft.world.World world, BlockPos pos, IBlockState state, net.minecraft.entity.player.EntityPlayer player)
+	{
+		return true;
 	}
 
 	protected ItemStack getSilkTouchDrop(IBlockState state)

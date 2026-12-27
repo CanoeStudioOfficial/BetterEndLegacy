@@ -13,6 +13,8 @@ import net.minecraft.entity.monster.EntityIronGolem;
 import net.minecraft.entity.monster.EntitySlime;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -20,6 +22,7 @@ import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.pathfinding.PathNavigateFlying;
 import net.minecraft.pathfinding.PathNavigateGround;
 import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -90,6 +93,25 @@ public class EndSlimeEntity extends EntitySlime {
 	@Override
 	protected EnumParticleTypes getParticleType() {
 		return EnumParticleTypes.PORTAL;
+	}
+
+	@Override
+	@Nullable
+	protected ResourceLocation getLootTable() {
+		return null;
+	}
+
+	@Override
+	protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier) {
+		int maxCount = this.getSlimeSize();
+		int minCount = Math.max(1, maxCount >> 1);
+		if (wasRecentlyHit && this.attackingPlayer != null) {
+			minCount += lootingModifier;
+		}
+		int count = minCount < maxCount
+				? mod.beethoven92.betterendforge.common.util.ModMathHelper.randRange(minCount, maxCount, this.rand)
+				: maxCount;
+		this.entityDropItem(new ItemStack(Items.SLIME_BALL, count), 0.0F);
 	}
 
 	@Override

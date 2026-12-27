@@ -23,5 +23,6 @@ public class ModTileEntityTypes
 		GameRegistry.registerTileEntity(EndHangingSignTileEntity.class, new ResourceLocation(BetterEnd.MOD_ID, "hanging_sign"));
 		GameRegistry.registerTileEntity(EndShelfTileEntity.class, new ResourceLocation(BetterEnd.MOD_ID, "shelf"));
 		GameRegistry.registerTileEntity(EndChiseledBookshelfTileEntity.class, new ResourceLocation(BetterEnd.MOD_ID, "chiseled_bookshelf"));
+		GameRegistry.registerTileEntity(EndAnvilTileEntity.class, new ResourceLocation(BetterEnd.MOD_ID, "end_anvil_tile_entity"));
 	}
 }

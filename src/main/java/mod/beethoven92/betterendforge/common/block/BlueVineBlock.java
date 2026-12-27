@@ -94,15 +94,12 @@ public class BlueVineBlock extends UpDownPlantBlock
 	}
 
 	@Override
-	public int quantityDropped(Random p_149745_1_) {
-		return 2+p_149745_1_.nextInt(3);
+	public int quantityDropped(Random random) {
+		return 0;
 	}
 
 	@Override
-	public Item getItemDropped(IBlockState p_180660_1_, Random p_180660_2_, int p_180660_3_) {
-		if(p_180660_1_.getValue(SHAPE)== TripleShape.BOTTOM){
-			return Item.getItemFromBlock(ModBlocks.BLUE_VINE_SEED);
-		}
-		return super.getItemDropped(p_180660_1_, p_180660_2_, p_180660_3_);
+	public Item getItemDropped(IBlockState state, Random rand, int fortune) {
+		return net.minecraft.init.Items.AIR;
 	}
 }

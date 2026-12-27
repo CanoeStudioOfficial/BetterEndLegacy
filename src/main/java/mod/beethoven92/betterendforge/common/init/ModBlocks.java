@@ -423,8 +423,30 @@ public class ModBlocks {
 
     // ORES
     public static final Block ENDER_ORE = registerBlockWithDefaultItem("ender_ore", () -> new Block(Material.ROCK, MapColor.SAND) {
+        @Override
+        public int quantityDropped(Random random) {
+            return 1 + random.nextInt(3);
+        }
+
+        @Override
         public int quantityDroppedWithBonus(int fortune, Random random) {
-            return this.quantityDropped(random) + random.nextInt(fortune + 1);
+            int count = 1 + random.nextInt(3);
+            if (fortune > 0) {
+                int bonus = Math.max(0, random.nextInt(fortune + 2) - 1);
+                count *= bonus + 1;
+            }
+            return count;
+        }
+
+        @Override
+        public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+            Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+            int count = 1 + rand.nextInt(3);
+            if (fortune > 0) {
+                int bonus = Math.max(0, rand.nextInt(fortune + 2) - 1);
+                count *= bonus + 1;
+            }
+            drops.add(new ItemStack(ModItems.ENDER_SHARD, count));
         }
 
         protected ItemStack getSilkTouchDrop(IBlockState state) {
@@ -442,8 +464,30 @@ public class ModBlocks {
     }.setHardness(3F).setResistance(9F));
 
     public static final Block AMBER_ORE = registerBlockWithDefaultItem("amber_ore", () -> new Block(Material.ROCK, MapColor.SAND) {
+        @Override
+        public int quantityDropped(Random random) {
+            return 1 + random.nextInt(3);
+        }
+
+        @Override
         public int quantityDroppedWithBonus(int fortune, Random random) {
-            return this.quantityDropped(random) + random.nextInt(fortune + 1);
+            int count = 1 + random.nextInt(3);
+            if (fortune > 0) {
+                int bonus = Math.max(0, random.nextInt(fortune + 2) - 1);
+                count *= bonus + 1;
+            }
+            return count;
+        }
+
+        @Override
+        public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+            Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+            int count = 1 + rand.nextInt(3);
+            if (fortune > 0) {
+                int bonus = Math.max(0, rand.nextInt(fortune + 2) - 1);
+                count *= bonus + 1;
+            }
+            drops.add(new ItemStack(ModItems.RAW_AMBER, count));
         }
 
         protected ItemStack getSilkTouchDrop(IBlockState state) {
@@ -579,7 +623,7 @@ public class ModBlocks {
         }
     }.setHardness(0).setResistance(0).setLightLevel(1));
 
-    public static final Block BLUE_VINE_FUR = registerBlockWithDefaultItem("blue_vine_fur", () -> new FurBlock(Material.PLANTS).setHardness(0).setResistance(0).setLightLevel(1)
+    public static final Block BLUE_VINE_FUR = registerBlockWithDefaultItem("blue_vine_fur", () -> new FurBlock(Material.PLANTS).setSecondaryDrop(() -> Item.getItemFromBlock(ModBlocks.BLUE_VINE_SEED), new float[]{0.05333334F, 0.06666667F, 0.088866666F, 0.11106668F}).setHardness(0).setResistance(0).setLightLevel(1)
 
     );
 
@@ -610,10 +654,21 @@ public class ModBlocks {
         }
 
         public void harvestBlock(World worldIn, EntityPlayer player, BlockPos pos, IBlockState state, @Nullable TileEntity te, ItemStack stack) {
-            if (!worldIn.isRemote && stack.getItem() == Items.SHEARS) {
+            if (worldIn.isRemote || player == null) {
+                return;
+            }
+            player.addStat(net.minecraft.stats.StatList.getBlockStats(this));
+            player.addExhaustion(0.005F);
+            boolean silk = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(net.minecraft.init.Enchantments.SILK_TOUCH, stack) > 0;
+            if (stack.getItem() == Items.SHEARS || silk) {
                 spawnAsEntity(worldIn, pos, new ItemStack(state.getBlock(), 1, 0));
             } else {
-                super.harvestBlock(worldIn, player, pos, state, te, stack);
+                int fortune = net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(net.minecraft.init.Enchantments.FORTUNE, stack);
+                float[] chances = {0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
+                float chance = chances[Math.max(0, Math.min(fortune, chances.length - 1))];
+                if (worldIn.rand.nextFloat() < chance) {
+                    spawnAsEntity(worldIn, pos, new ItemStack(Items.STICK, 1 + worldIn.rand.nextInt(2)));
+                }
             }
         }
 
@@ -784,7 +839,7 @@ public class ModBlocks {
 
     public static final Block GLOWING_PILLAR_LUMINOPHOR = registerBlockWithDefaultItem("glowing_pillar_luminophor", () -> new GlowingPillarLuminophorBlock().setHardness(0.2f).setResistance(0.2f).setLightLevel(1));
 
-    public static final Block GLOWING_PILLAR_LEAVES = registerBlockWithDefaultItem("glowing_pillar_leaves", () -> new FurBlock(Material.PLANTS).setHardness(0).setResistance(0).setLightLevel(1));
+    public static final Block GLOWING_PILLAR_LEAVES = registerBlockWithDefaultItem("glowing_pillar_leaves", () -> new FurBlock(Material.PLANTS).setSecondaryDrop(() -> Item.getItemFromBlock(ModBlocks.GLOWING_PILLAR_SEED), new float[]{0.05333334F, 0.06666667F, 0.088866666F, 0.11106668F}).setHardness(0).setResistance(0).setLightLevel(1));
 
     public static final Block TWISTED_UMBRELLA_MOSS = registerBlockWithDefaultItem("twisted_umbrella_moss", () -> new TwistedUmbrellaMossBlock().setHardness(0).setResistance(0).setLightLevel(11f/15f));
 
@@ -956,7 +1011,7 @@ public class ModBlocks {
         }
     }.setLightLevel(1));
 
-    public static final Block MOSSY_GLOWSHROOM_FUR = registerBlockWithDefaultItem("mossy_glowshroom_fur", () -> new FurBlock(Material.PLANTS).setHardness(0).setResistance(0).setLightLevel(1));
+    public static final Block MOSSY_GLOWSHROOM_FUR = registerBlockWithDefaultItem("mossy_glowshroom_fur", () -> new FurBlock(Material.PLANTS).setSecondaryDrop(() -> Item.getItemFromBlock(ModBlocks.MOSSY_GLOWSHROOM_SAPLING), new float[]{0.05F, 0.0625F, 0.0833125F, 0.104125F}).setHardness(0).setResistance(0).setLightLevel(1));
 
     public static final Block LACUGROVE_SAPLING = registerBlockWithDefaultItem("lacugrove_sapling", () -> new LacugroveSaplingBlock(Material.PLANTS).setHardness(0).setResistance(0).setTickRandomly(true));
 
@@ -996,7 +1051,7 @@ public class ModBlocks {
 
     public static final Block TENANEA_FLOWERS = registerBlockWithDefaultItem("tenanea_flowers", () -> new TenaneaFlowersBlock().setHardness(0).setResistance(0).setLightLevel(1));
 
-    public static final Block TENANEA_OUTER_LEAVES = registerBlockWithDefaultItem("tenanea_outer_leaves", () -> new FurBlock(Material.PLANTS).setHardness(0).setResistance(0));
+    public static final Block TENANEA_OUTER_LEAVES = registerBlockWithDefaultItem("tenanea_outer_leaves", () -> new FurBlock(Material.PLANTS).setSecondaryDrop(() -> Item.getItemFromBlock(ModBlocks.TENANEA_SAPLING), new float[]{0.025F, 0.03125F, 0.04165625F, 0.0520625F}).setHardness(0).setResistance(0));
 
     public static final Block HELIX_TREE_SAPLING = registerBlockWithDefaultItem("helix_tree_sapling", () -> new HelixTreeSaplingBlock(Material.PLANTS).setHardness(0).setResistance(0).setTickRandomly(true));
 
@@ -1049,7 +1104,7 @@ public class ModBlocks {
         }
     }.setLightLevel(1))).invokeSetSoundType(SoundType.PLANT);
 
-    public static final Block AMARANITA_FUR = registerBlockWithDefaultItem("amaranita_fur", () -> new FurBlock(Material.PLANTS).setHardness(0).setResistance(0).setLightLevel(1));
+    public static final Block AMARANITA_FUR = registerBlockWithDefaultItem("amaranita_fur", () -> new FurBlock(Material.PLANTS).setSecondaryDrop(() -> Item.getItemFromBlock(ModBlocks.SMALL_AMARANITA_MUSHROOM), new float[]{0.05333334F, 0.06666667F, 0.088866666F, 0.11106668F}).setHardness(0).setResistance(0).setLightLevel(1));
 
     public static final Block AMARANITA_CAP = registerBlockWithDefaultItem("amaranita_cap", () -> new Block(Material.WOOD) {
         @Nullable
@@ -1213,7 +1268,7 @@ public class ModBlocks {
         }
     });
 
-    public static final Block LUCERNIA_OUTER_LEAVES = registerBlockWithDefaultItem("lucernia_outer_leaves", () -> new FurBlock(Material.PLANTS).setHardness(0).setResistance(0));
+    public static final Block LUCERNIA_OUTER_LEAVES = registerBlockWithDefaultItem("lucernia_outer_leaves", () -> new FurBlock(Material.PLANTS).setSecondaryDrop(() -> Item.getItemFromBlock(ModBlocks.LUCERNIA_SAPLING), new float[]{0.025F, 0.03125F, 0.04165625F, 0.0520625F}).setHardness(0).setResistance(0));
 
     public static final Block FILALUX = registerBlockWithDefaultItem("filalux", () -> new FilaluxBlock());
     public static final Block FILALUX_WINGS = registerBlockWithDefaultItem("filalux_wings", () -> new FilaluxWingsBlock());

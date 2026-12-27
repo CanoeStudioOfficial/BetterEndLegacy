@@ -33,4 +33,9 @@ public final class ClientHooks {
         WorldRendererHelper.renderSkyEnd(cloudTickCounter);
         return ClientOptions.isCustomSky();
     }
+
+    /** @return true when vanilla MusicTicker#update has to be cancelled */
+    public static boolean musicTick(net.minecraft.client.audio.MusicTicker ticker) {
+        return mod.beethoven92.betterendforge.client.audio.MusicBlender.tick(ticker);
+    }
 }

@@ -78,6 +78,26 @@ public class EternalRitual
 	{
 		this.world = world;
 	}
+
+	public BlockPos getCenter()
+	{
+		return center;
+	}
+
+	public EnumFacing.Axis getAxis()
+	{
+		return axis;
+	}
+
+	public static Set<Point> getPedestalOffsets()
+	{
+		return STRUCTURE_MAP;
+	}
+
+	public static Set<Point> getFramePositions()
+	{
+		return FRAME_MAP;
+	}
 	
 	private boolean isInvalid() 
 	{
@@ -185,6 +205,9 @@ public class EternalRitual
 			}
 		}
 		this.active = true;
+		for (net.minecraft.entity.player.EntityPlayerMP player : world.getEntitiesWithinAABB(net.minecraft.entity.player.EntityPlayerMP.class, new net.minecraft.util.math.AxisAlignedBB(center).grow(24.0D))) {
+			mod.beethoven92.betterendforge.common.advancement.BetterEndTriggers.PORTAL_ON.trigger(player);
+		}
 	}
 
 	private void doEffects(WorldServer serverWorld, BlockPos center) 

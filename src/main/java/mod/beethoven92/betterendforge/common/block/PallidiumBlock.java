@@ -32,6 +32,21 @@ public class PallidiumBlock extends Block implements IGrowable
 	}
 
 	@Override
+	public net.minecraft.item.Item getItemDropped(IBlockState state, Random rand, int fortune) {
+		return net.minecraft.item.ItemBlock.getItemFromBlock(ModBlocks.UMBRALITH.stone);
+	}
+
+	@Override
+	public boolean canSilkHarvest(World world, BlockPos pos, IBlockState state, net.minecraft.entity.player.EntityPlayer player) {
+		return true;
+	}
+
+	@Override
+	protected net.minecraft.item.ItemStack getSilkTouchDrop(IBlockState state) {
+		return new net.minecraft.item.ItemStack(this, 1, 0);
+	}
+
+	@Override
 	public boolean canGrow(World world, BlockPos blockPos, IBlockState iBlockState, boolean b) {
 		return nextLevel!=null;
 	}

@@ -1,5 +1,6 @@
 package mod.beethoven92.betterendforge.common.block;
 
+import mod.beethoven92.betterendforge.client.PhysicalClientSide;
 import mod.beethoven92.betterendforge.common.block.template.PedestalBlock;
 import mod.beethoven92.betterendforge.common.rituals.InfusionRitual;
 import mod.beethoven92.betterendforge.common.tileentity.InfusionPedestalTileEntity;
@@ -69,24 +70,45 @@ public class InfusionPedestal extends PedestalBlock
 
 	@Override
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
-		if (worldIn.isRemote || state.getBlock() != this) return true;
+		if (state.getBlock() != this) return true;
 		TileEntity tileEntity = worldIn.getTileEntity(pos);
 		InfusionPedestalTileEntity pedestal = null;
 		if (tileEntity instanceof InfusionPedestalTileEntity)
 		{
 			pedestal = (InfusionPedestalTileEntity) tileEntity;
-			if (!pedestal.isEmpty() && pedestal.hasRitual())
+			boolean emptyHand = hand == null || player.getHeldItem(hand).isEmpty();
+			boolean emptyPedestal = pedestal.isEmpty();
+			boolean ringComplete = InfusionRitual.allSocketsPresent(worldIn, pos);
+			boolean emptyHandOnEmptyPedestal = emptyHand && emptyPedestal;
+			if (ringComplete && (player.isSneaking() || emptyHandOnEmptyPedestal))
 			{
-				if (pedestal.getRitual().hasRecipe())
+				if (worldIn.isRemote)
 				{
-					pedestal.getRitual().stop();
-					return true;
+					PhysicalClientSide.openInfusionRecipes();
 				}
-				else {
-					pedestal.getRitual().configure();
-					if (pedestal.getRitual().checkRecipe()) {
-						return true;
-					}
+				return true;
+			}
+			if (emptyHandOnEmptyPedestal)
+			{
+				if (worldIn.isRemote)
+				{
+					PhysicalClientSide.triggerInfusionHint(worldIn, pos);
+				}
+				return true;
+			}
+		}
+		if (worldIn.isRemote) return true;
+		if (pedestal != null && !pedestal.isEmpty() && pedestal.hasRitual())
+		{
+			if (pedestal.getRitual().hasRecipe())
+			{
+				pedestal.getRitual().stop();
+				return true;
+			}
+			else {
+				pedestal.getRitual().configure();
+				if (pedestal.getRitual().checkRecipe()) {
+					return true;
 				}
 			}
 		}

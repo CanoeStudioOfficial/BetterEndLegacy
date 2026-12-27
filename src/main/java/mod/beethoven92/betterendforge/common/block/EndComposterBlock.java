@@ -76,6 +76,16 @@ public class EndComposterBlock extends Block
 	}
 
 	@Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		drops.add(new ItemStack(this));
+		if (state.getValue(LEVEL) == READY)
+		{
+			drops.add(new ItemStack(Items.DYE, 1, 15));
+		}
+	}
+
+	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ)
 	{
 		int level = state.getValue(LEVEL);

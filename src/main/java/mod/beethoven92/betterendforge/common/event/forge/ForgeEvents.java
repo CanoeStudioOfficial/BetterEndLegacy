@@ -8,10 +8,12 @@ import mod.beethoven92.betterendforge.common.init.ModAttributes;
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
 import mod.beethoven92.betterendforge.common.init.ModItems;
 import mod.beethoven92.betterendforge.common.item.CustomElytraItem;
+import mod.beethoven92.betterendforge.config.CommonConfig;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.EntityDragon;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -41,6 +43,17 @@ public class ForgeEvents {
 	@SubscribeEvent
 	public static void giveGuideBookToPlayer(AdvancementEvent event) {
 		ResourceLocation id = event.getAdvancement().getId();
+		if (!new ResourceLocation("minecraft", "end/enter_end_gateway").equals(id) || !CommonConfig.giveGuideBook()) {
+			return;
+		}
+		EntityPlayer player = event.getEntityPlayer();
+		if (player == null || player.world.isRemote) {
+			return;
+		}
+		ItemStack book = new ItemStack(ModItems.GUIDE_BOOK);
+		if (!player.inventory.addItemStackToInventory(book)) {
+			player.dropItem(book, false);
+		}
 	}
 
 	@SubscribeEvent

@@ -23,4 +23,10 @@ public class AeterniumAnvil extends EndAnvilBlock
 	{
 		super(ModItemTier.AETERNIUM.getHarvestLevel());
 	}
+
+	@Override
+	public int getMaxDurability()
+	{
+		return 12;
+	}
 }

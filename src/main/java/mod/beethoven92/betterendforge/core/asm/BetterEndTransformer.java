@@ -149,6 +149,10 @@ public class BetterEndTransformer implements IClassTransformer {
             case "net.minecraft.client.renderer.RenderGlobal":
                 return BetterEndTransformer::patchRenderGlobal;
 
+            // ---------------- 客户端音乐渐变 ----------------
+            case "net.minecraft.client.audio.MusicTicker":
+                return BetterEndTransformer::patchMusicTicker;
+
             default:
                 return null;
         }
@@ -680,5 +684,26 @@ public class BetterEndTransformer implements IClassTransformer {
         code.add(new InsnNode(Opcodes.RETURN));
         code.add(skip);
         sky.instructions.insert(code);
+    }
+
+    // ------------------------------------------------------------------
+    // MusicTicker（客户端）
+    // ------------------------------------------------------------------
+
+    private static void patchMusicTicker(ClassNode cn) {
+        MethodNode update = NameResolver.findMethod(cn, "()V", "update", "func_73660_a");
+        if (update == null) {
+            LOGGER.warn("[BetterEnd] MusicTicker#update 未找到");
+            return;
+        }
+        LabelNode skip = new LabelNode();
+        InsnList code = new InsnList();
+        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, CLIENT_HOOKS, "musicTick",
+                "(Lnet/minecraft/client/audio/MusicTicker;)Z", false));
+        code.add(new JumpInsnNode(Opcodes.IFEQ, skip));
+        code.add(new InsnNode(Opcodes.RETURN));
+        code.add(skip);
+        update.instructions.insert(code);
     }
 }

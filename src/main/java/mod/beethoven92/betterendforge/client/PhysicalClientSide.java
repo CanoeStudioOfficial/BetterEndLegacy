@@ -1,14 +1,46 @@
 package mod.beethoven92.betterendforge.client;
 
+import mod.beethoven92.betterendforge.client.effects.EternalHint;
+import mod.beethoven92.betterendforge.client.effects.InfusionHint;
+import mod.beethoven92.betterendforge.client.gui.GuiBetterEndConfig;
+import mod.beethoven92.betterendforge.client.gui.GuiInfusionRecipe;
 import mod.beethoven92.betterendforge.client.renderer.*;
 import mod.beethoven92.betterendforge.common.entity.*;
 import mod.beethoven92.betterendforge.common.tileentity.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 
 public class PhysicalClientSide
 {
-	
+	public static void openInfusionRecipes()
+	{
+		Minecraft.getMinecraft().displayGuiScreen(new GuiInfusionRecipe());
+	}
+
+	public static void triggerInfusionHint(World world, BlockPos pos)
+	{
+		InfusionHint.trigger(world, pos);
+	}
+
+	public static void triggerEternalHint(World world, BlockPos pos)
+	{
+		EternalHint.trigger(world, pos);
+	}
+
+	public static void openConfigScreen(final GuiScreen parent)
+	{
+		Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+			@Override
+			public void run() {
+				Minecraft.getMinecraft().displayGuiScreen(new GuiBetterEndConfig(parent));
+			}
+		});
+	}
+
 	public static void clientSetup()
 	{
 		registerEntityRenderers();

@@ -2,14 +2,7 @@
     "parent":  "betterendforge:infusion",
     "criteria":  {
                      "finished":  {
-                                      "trigger":  "minecraft:inventory_changed",
-                                      "conditions":  {
-                                                         "items":  [
-                                                                       {
-                                                                           "item":  "betterendforge:eternal_crystal"
-                                                                       }
-                                                                   ]
-                                                     }
+                                      "trigger":  "betterendforge:infusion_finished"
                                   }
                  },
     "display":  {

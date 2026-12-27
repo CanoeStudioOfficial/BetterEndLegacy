@@ -129,6 +129,7 @@ public class EndPortalBlock extends BlockPortal
 			if (entityIn instanceof EntityPlayerMP)
 			{
 				EntityPlayerMP player = (EntityPlayerMP) entityIn;
+				mod.beethoven92.betterendforge.common.advancement.BetterEndTriggers.PORTAL_TRAVEL.trigger(player);
 				player.changeDimension(destination.provider.getDimension(), new BetterEndTeleporter(exitPos));
 				player.timeUntilPortal = player.capabilities.isCreativeMode ? 50 : 300;
 			}

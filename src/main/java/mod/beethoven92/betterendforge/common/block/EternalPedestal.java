@@ -1,5 +1,6 @@
 package mod.beethoven92.betterendforge.common.block;
 
+import mod.beethoven92.betterendforge.client.PhysicalClientSide;
 import mod.beethoven92.betterendforge.common.block.template.PedestalBlock;
 import mod.beethoven92.betterendforge.common.init.ModTileEntityTypes;
 import mod.beethoven92.betterendforge.common.rituals.EternalRitual;
@@ -38,6 +39,18 @@ public class EternalPedestal extends PedestalBlock
 
 
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+		if (state.getBlock() == this && hand != null && playerIn.getHeldItem(hand).isEmpty())
+		{
+			TileEntity blockEntity = worldIn.getTileEntity(pos);
+			if (blockEntity instanceof EternalPedestalTileEntity && ((EternalPedestalTileEntity) blockEntity).isEmpty())
+			{
+				if (worldIn.isRemote)
+				{
+					PhysicalClientSide.triggerEternalHint(worldIn, pos);
+				}
+				return true;
+			}
+		}
 		boolean result = super.onBlockActivated(worldIn, pos, state, playerIn, hand, facing, hitX, hitY, hitZ);
 		if (result)
 		{

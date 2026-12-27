@@ -1,5 +1,7 @@
 package mod.beethoven92.betterendforge.common.block;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import mod.beethoven92.betterendforge.common.entity.SilkMothEntity;
@@ -63,6 +65,15 @@ public class SilkMothNestBlock extends Block {
 	@Override
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
 		return state.getValue(ACTIVE) ? BOTTOM : TOP;
+	}
+
+	@Override
+	public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+		List<ItemStack> drops = new ArrayList<>();
+		if (state.getValue(ACTIVE)) {
+			drops.add(new ItemStack(this));
+		}
+		return drops;
 	}
 
 	/**

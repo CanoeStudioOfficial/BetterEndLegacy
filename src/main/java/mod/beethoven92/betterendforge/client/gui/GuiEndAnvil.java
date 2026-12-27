@@ -3,6 +3,7 @@ package mod.beethoven92.betterendforge.client.gui;
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -32,6 +33,8 @@ public class GuiEndAnvil extends GuiContainer implements IContainerListener
     private static final ResourceLocation ANVIL_RESOURCE = new ResourceLocation("textures/gui/container/anvil.png");
     private final ContainerRepair anvil;
     private GuiTextField nameField;
+    private GuiButton previousRecipeButton;
+    private GuiButton nextRecipeButton;
     private final InventoryPlayer playerInventory;
 
     public GuiEndAnvil(InventoryPlayer inventoryIn, World worldIn, BlockPos pos) {
@@ -53,6 +56,45 @@ public class GuiEndAnvil extends GuiContainer implements IContainerListener
         this.nameField.setMaxStringLength(35);
         this.inventorySlots.removeListener(this);
         this.inventorySlots.addListener(this);
+        this.previousRecipeButton = new GuiButton(1, i + 3, j + 45, 20, 14, "<");
+        this.nextRecipeButton = new GuiButton(0, i + 3, j + 61, 20, 14, ">");
+        this.buttonList.add(this.previousRecipeButton);
+        this.buttonList.add(this.nextRecipeButton);
+        updateRecipeButtons();
+    }
+
+    private void updateRecipeButtons() {
+        boolean show = this.inventorySlots instanceof ModContainerRepair
+                && ((ModContainerRepair) this.inventorySlots).be_getRecipes().size() > 1;
+        if (this.previousRecipeButton != null) {
+            this.previousRecipeButton.visible = show;
+            this.previousRecipeButton.enabled = show;
+        }
+        if (this.nextRecipeButton != null) {
+            this.nextRecipeButton.visible = show;
+            this.nextRecipeButton.enabled = show;
+        }
+    }
+
+    @Override
+    public void updateScreen() {
+        super.updateScreen();
+        updateRecipeButtons();
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) throws IOException {
+        if (this.inventorySlots instanceof ModContainerRepair && (button.id == 0 || button.id == 1)) {
+            ModContainerRepair container = (ModContainerRepair) this.inventorySlots;
+            if (button.id == 0) {
+                container.be_nextRecipe();
+            } else {
+                container.be_previousRecipe();
+            }
+            this.mc.playerController.sendEnchantPacket(this.inventorySlots.windowId, button.id);
+            return;
+        }
+        super.actionPerformed(button);
     }
 
     public void onGuiClosed()

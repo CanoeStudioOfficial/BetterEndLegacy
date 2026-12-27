@@ -2,14 +2,7 @@
     "parent":  "betterendforge:portal",
     "criteria":  {
                      "turn_on":  {
-                                     "trigger":  "minecraft:inventory_changed",
-                                     "conditions":  {
-                                                        "items":  [
-                                                                      {
-                                                                          "item":  "betterendforge:eternal_crystal"
-                                                                      }
-                                                                  ]
-                                                    }
+                                     "trigger":  "betterendforge:portal_on"
                                  }
                  },
     "display":  {

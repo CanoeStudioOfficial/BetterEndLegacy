@@ -79,10 +79,14 @@ public class UmbrellaTreeMembraneBlock extends BlockSlime {
 	}
 
 	@Override
-	public void getDrops(NonNullList<ItemStack> p_getDrops_1_, IBlockAccess p_getDrops_2_, BlockPos p_getDrops_3_, IBlockState p_getDrops_4_, int p_getDrops_5_) {
-		super.getDrops(p_getDrops_1_, p_getDrops_2_, p_getDrops_3_, p_getDrops_4_, p_getDrops_5_);
-		if(rnd.nextInt(10)==0){
-			p_getDrops_1_.add(new ItemStack(ModBlocks.UMBRELLA_TREE_SAPLING));
-		}
+	public void harvestBlock(World worldIn, net.minecraft.entity.player.EntityPlayer player, BlockPos pos, IBlockState state, net.minecraft.tileentity.TileEntity te, ItemStack stack) {
+		mod.beethoven92.betterendforge.common.block.template.FurBlock.dropFur(this, worldIn, player, pos, state, stack,
+				net.minecraft.item.Item.getItemFromBlock(ModBlocks.UMBRELLA_TREE_SAPLING),
+				new float[]{0.00625F, 0.0078125F, 0.010414062F, 0.013015625F});
+	}
+
+	@Override
+	public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+		// Handled in harvestBlock because the drop depends on the harvesting tool.
 	}
 }

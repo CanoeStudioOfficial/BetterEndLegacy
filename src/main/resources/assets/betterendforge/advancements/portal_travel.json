@@ -2,11 +2,7 @@
     "parent":  "betterendforge:portal_on",
     "criteria":  {
                      "travel":  {
-                                    "trigger":  "minecraft:changed_dimension",
-                                    "conditions":  {
-                                                       "from":  "the_end",
-                                                       "to":  "overworld"
-                                                   }
+                                    "trigger":  "betterendforge:portal_travel"
                                 }
                  },
     "display":  {

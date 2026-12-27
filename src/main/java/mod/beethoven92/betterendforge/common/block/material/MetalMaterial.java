@@ -86,9 +86,34 @@ public class MetalMaterial
 			}
 
 			@Override
+			public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos, net.minecraft.block.state.IBlockState state, int fortune) {
+				if ("thallasium".equals(name)) {
+					java.util.Random rand = world instanceof net.minecraft.world.World ? ((net.minecraft.world.World) world).rand : RANDOM;
+					int count = 1 + rand.nextInt(3);
+					if (fortune > 0) {
+						int bonus = Math.max(0, rand.nextInt(fortune + 2) - 1);
+						count *= bonus + 1;
+					}
+					drops.add(new ItemStack(ModItems.THALLASIUM_RAW, count));
+				} else {
+					super.getDrops(drops, world, pos, state, fortune);
+				}
+			}
+
+			@Override
+			public int quantityDropped(java.util.Random random) {
+				return "thallasium".equals(name) ? 1 + random.nextInt(3) : super.quantityDropped(random);
+			}
+
+			@Override
 			public int quantityDroppedWithBonus(int fortune, java.util.Random random) {
 				if ("thallasium".equals(name)) {
-					return 1 + random.nextInt(fortune + 1);
+					int count = 1 + random.nextInt(3);
+					if (fortune > 0) {
+						int bonus = Math.max(0, random.nextInt(fortune + 2) - 1);
+						count *= bonus + 1;
+					}
+					return count;
 				}
 				return super.quantityDroppedWithBonus(fortune, random);
 			}

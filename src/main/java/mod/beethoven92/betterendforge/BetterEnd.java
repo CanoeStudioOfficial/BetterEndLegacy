@@ -4,6 +4,8 @@ import mod.beethoven92.betterendforge.client.ClientOptions;
 import mod.beethoven92.betterendforge.client.PhysicalClientSide;
 import mod.beethoven92.betterendforge.client.audio.MusicRegister;
 import mod.beethoven92.betterendforge.client.gui.GuiHandler;
+import mod.beethoven92.betterendforge.common.advancement.BetterEndTriggers;
+import mod.beethoven92.betterendforge.common.command.BetterEndCommand;
 import mod.beethoven92.betterendforge.common.init.*;
 import mod.beethoven92.betterendforge.common.integration.vanilla.OreDictRegistry;
 import mod.beethoven92.betterendforge.common.teleporter.EndPortals;
@@ -25,6 +27,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
@@ -37,14 +40,14 @@ import org.apache.logging.log4j.Logger;
 import java.io.File;
 
 
-@Mod(modid = BetterEnd.MOD_ID, name = BetterEnd.MOD_NAME, version = BetterEnd.VERSION, dependencies = BetterEnd.DEPENDENCIES)
+@Mod(modid = BetterEnd.MOD_ID, name = BetterEnd.MOD_NAME, version = BetterEnd.VERSION, dependencies = BetterEnd.DEPENDENCIES, guiFactory = "mod.beethoven92.betterendforge.client.gui.BetterEndGuiFactory")
 public class BetterEnd {
 
 	public static final String MOD_ID = "betterendforge";
 	public static final String MOD_NAME = "Better End";
 	public static final String VERSION = "1.1.1";
     public static final Logger LOGGER = LogManager.getLogger();
-	public static final String DEPENDENCIES = "required-after:nether_api@[1.3.0,);";
+	public static final String DEPENDENCIES = "required-after:nether_api@[1.3.0,);required-after:patchouli;";
 
 	@Mod.Instance(BetterEnd.MOD_ID)
 	public static BetterEnd instance;
@@ -78,6 +81,7 @@ public class BetterEnd {
 
 	@Mod.EventHandler
 	public static void init(FMLInitializationEvent event) {
+		BetterEndTriggers.register();
 		ModTileEntityTypes.registerTileEntities();
 		ModEntityTypes.registerEntitySpawns();
 		BiomeNBTStructures.loadStructures();
@@ -86,6 +90,7 @@ public class BetterEnd {
 		OreDictRegistry.registerOres();
 		ModSmithing.registerTransforms();
 		RetroFutureArmorCompat.register();
+		RetroFutureRecipes.register();
 		if(event.getSide()==Side.CLIENT) {
 			PhysicalClientSide.registerTileRenderers();
 			MusicRegister.INSTANCE.registerMusic();
@@ -106,6 +111,11 @@ public class BetterEnd {
 	@Mod.EventHandler
 	public static void postInit(FMLPostInitializationEvent event) {
 		ModBiomes.onWorldLoad(ForgeRegistries.BIOMES);
+	}
+
+	@Mod.EventHandler
+	public static void serverStarting(FMLServerStartingEvent event) {
+		event.registerServerCommand(new BetterEndCommand());
 	}
     
     @Mod.EventBusSubscriber(modid = BetterEnd.MOD_ID)
