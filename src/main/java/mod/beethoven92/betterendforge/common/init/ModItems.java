@@ -17,6 +17,7 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.*;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
@@ -319,8 +320,17 @@ public class ModItems
 	@SideOnly(Side.CLIENT)
 	public static void registerModels(ModelRegistryEvent event) {
 		for(Item item : ITEMS) {
-			ModelResourceLocation loc = new ModelResourceLocation(item.getRegistryName(), "inventory");
-			ModelLoader.setCustomModelResourceLocation(item, 0, loc);
+			if (item instanceof EndAnvilItem) {
+				ResourceLocation name = item.getRegistryName();
+				ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(name, "inventory"));
+				for (int meta = 1; meta <= 2; meta++) {
+					ResourceLocation variant = new ResourceLocation(name.getNamespace(), name.getPath() + "_" + meta);
+					ModelLoader.setCustomModelResourceLocation(item, meta, new ModelResourceLocation(variant, "inventory"));
+				}
+			} else {
+				ModelResourceLocation loc = new ModelResourceLocation(item.getRegistryName(), "inventory");
+				ModelLoader.setCustomModelResourceLocation(item, 0, loc);
+			}
 		}
 	}
 }
