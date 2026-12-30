@@ -443,7 +443,8 @@ public class PedestalBlock extends Block
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return getDefaultState().withProperty(STATE, PedestalState.values()[meta]);
+		PedestalState[] values = PedestalState.values();
+		return getDefaultState().withProperty(STATE, values[net.minecraft.util.math.MathHelper.clamp(meta, 0, values.length - 1)]);
 	}
 
 	@Override

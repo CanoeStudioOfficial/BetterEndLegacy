@@ -1,5 +1,6 @@
 package mod.beethoven92.betterendforge.common.entity;
 
+import mod.beethoven92.betterendforge.common.entity.ai.WaterWanderGoal;
 import mod.beethoven92.betterendforge.common.init.ModItems;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityAgeable;
@@ -33,6 +34,11 @@ public class EndFishEntity extends EntityAnimal implements EntityFlying {
 	public EndFishEntity(World worldIn) {
 		super(worldIn);
 		setSize(0.5f, 0.5f);
+	}
+
+	@Override
+	protected void initEntityAI() {
+		this.tasks.addTask(1, new WaterWanderGoal(this, 1.0F));
 	}
 
 

@@ -6,11 +6,13 @@ import mod.beethoven92.betterendforge.common.entity.EndSlimeEntity;
 import mod.beethoven92.betterendforge.common.util.AdvMathHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.MathHelper;
 
 public class EndSlimeEntityRenderer extends RenderLiving<EndSlimeEntity> {
 	private static final ResourceLocation[] TEXTURE = new ResourceLocation[4];
@@ -24,7 +26,7 @@ public class EndSlimeEntityRenderer extends RenderLiving<EndSlimeEntity> {
 
 	@Override
 	protected ResourceLocation getEntityTexture(EndSlimeEntity entity) {
-		return TEXTURE[entity.getSlimeType()];
+		return TEXTURE[MathHelper.clamp(entity.getSlimeType(), 0, TEXTURE.length - 1)];
 	}
 
 	@Override
@@ -54,14 +56,24 @@ public class EndSlimeEntityRenderer extends RenderLiving<EndSlimeEntity> {
 		@Override
 		public void doRenderLayer(T entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
 			if (!entity.isInvisible()) {
+				Minecraft.getMinecraft().getTextureManager().bindTexture(getEntityTexture(entity));
+				GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+				EndSlimeEntityModel mainModel = (EndSlimeEntityModel) EndSlimeEntityRenderer.this.getMainModel();
+				if (entity.isLake()) {
+					mainModel.renderFlower(scale);
+				} else if (entity.isAmber() || entity.isChorus()) {
+					mainModel.renderCrop(scale);
+				}
+
 				GlStateManager.enableBlend();
 				GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-				Minecraft.getMinecraft().getTextureManager().bindTexture(getEntityTexture(entity));
+				GlStateManager.color(1.0F, 1.0F, 1.0F, entity.isChorus() ? 0.627F : 1.0F);
 				if (entity.isLake()) {
 					this.modelLake.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
-				} else {//if (entity.isAmber() || entity.isChorus()) {
+				} else {
 					this.modelOrdinal.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
 				}
+				GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 				GlStateManager.disableBlend();
 			}
 		}
@@ -75,16 +87,30 @@ public class EndSlimeEntityRenderer extends RenderLiving<EndSlimeEntity> {
 	private final class EyesLayer<T extends EndSlimeEntity> implements LayerRenderer<T> {
 		@Override
 		public void doRenderLayer(T entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
-			Minecraft.getMinecraft().getTextureManager().bindTexture(GLOW[entity.getSlimeType()]);
+			if (entity.isInvisible()) {
+				return;
+			}
+			Minecraft.getMinecraft().getTextureManager().bindTexture(GLOW[MathHelper.clamp(entity.getSlimeType(), 0, GLOW.length - 1)]);
 			GlStateManager.enableBlend();
 			GlStateManager.disableAlpha();
 			GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-			GlStateManager.depthMask(!entity.isInvisible());
-			GlStateManager.disableLighting();
-			GlStateManager.enableLighting();
+			GlStateManager.depthMask(true);
+			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+
+			int packedLight = 61680;
+			OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, (float) (packedLight % 65536), (float) (packedLight / 65536));
+			EndSlimeEntityModel mainModel = (EndSlimeEntityModel) EndSlimeEntityRenderer.this.getMainModel();
+			mainModel.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+			if (entity.isLake()) {
+				mainModel.renderFlower(scale);
+			}
+
+			int entityLight = entity.getBrightnessForRender();
+			OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, (float) (entityLight % 65536), (float) (entityLight / 65536));
 			GlStateManager.depthMask(true);
 			GlStateManager.disableBlend();
 			GlStateManager.enableAlpha();
+			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		}
 
 		@Override

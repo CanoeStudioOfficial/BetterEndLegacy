@@ -184,18 +184,20 @@ public class EndSlimeEntity extends EntitySlime {
 	@Override
 	public boolean getCanSpawnHere() {
 		BlockPos pos = getPosition();
-		return isPermanentBiome(world, pos) || (notManyEntities(world, pos, 32, 3) && isWaterNear(world, pos, 32, 8));
-	}
-
-	private static boolean isPermanentBiome(World world, BlockPos pos) {
-		Biome biome = world.getBiome(pos);
-		return ModBiomes.getFromBiome(biome) == ModBiomes.CHORUS_FOREST;
-	}
-
-	private static boolean notManyEntities(World world, BlockPos pos, int radius, int maxCount) {
-		AxisAlignedBB box = new AxisAlignedBB(pos).grow(radius);
-		List<EndSlimeEntity> list = world.getEntitiesWithinAABB(EndSlimeEntity.class, box, (entity) -> true);
-		return list.size() <= maxCount;
+		if (!mod.beethoven92.betterendforge.common.init.ModTags.END_GROUND.contains(world.getBlockState(pos.down()).getBlock())) {
+			return false;
+		}
+		BetterEndBiome biome = ModBiomes.getFromBiome(world.getBiome(pos));
+		if (biome == ModBiomes.CHORUS_FOREST || biome == ModBiomes.MEGALAKE) {
+			return true;
+		}
+		if (biome == ModBiomes.MEGALAKE_GROVE && rand.nextBoolean()) {
+			return true;
+		}
+		if (biome == ModBiomes.FOGGY_MUSHROOMLAND || biome == ModBiomes.AMBER_LAND) {
+			return rand.nextInt(8) == 0;
+		}
+		return rand.nextInt(4) == 0 && isWaterNear(world, pos, 32, 8);
 	}
 
 	private static boolean isWaterNear(World world, BlockPos pos, int radius, int radius2) {
@@ -285,7 +287,8 @@ public class EndSlimeEntity extends EntitySlime {
 		public boolean shouldExecute() {
 			return EndSlimeEntity.this.getAttackTarget() == null
 					&& (EndSlimeEntity.this.onGround || EndSlimeEntity.this.isInWater()
-					|| EndSlimeEntity.this.isInLava());
+					|| EndSlimeEntity.this.isInLava() || EndSlimeEntity.this.isPotionActive(net.minecraft.init.MobEffects.LEVITATION))
+					&& EndSlimeEntity.this.getMoveHelper() instanceof EndSlimeMoveHelper;
 		}
 
 		@Override
@@ -309,7 +312,9 @@ public class EndSlimeEntity extends EntitySlime {
 		@Override
 		public boolean shouldExecute() {
 			EntityLivingBase target = EndSlimeEntity.this.getAttackTarget();
-			return target != null && target.isEntityAlive();
+			return target != null && target.isEntityAlive()
+					&& (!(target instanceof EntityPlayer) || !((EntityPlayer) target).capabilities.disableDamage)
+					&& EndSlimeEntity.this.getMoveHelper() instanceof EndSlimeMoveHelper;
 		}
 
 		@Override
@@ -321,7 +326,9 @@ public class EndSlimeEntity extends EntitySlime {
 		@Override
 		public boolean shouldContinueExecuting() {
 			EntityLivingBase target = EndSlimeEntity.this.getAttackTarget();
-			return target != null && target.isEntityAlive() && --this.ticksLeft > 0;
+			return target != null && target.isEntityAlive()
+					&& (!(target instanceof EntityPlayer) || !((EntityPlayer) target).capabilities.disableDamage)
+					&& --this.ticksLeft > 0;
 		}
 
 		@Override

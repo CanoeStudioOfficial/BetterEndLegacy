@@ -4,6 +4,7 @@ import mod.beethoven92.betterendforge.BetterEnd;
 import mod.beethoven92.betterendforge.client.model.SilkMothEntityModel;
 import mod.beethoven92.betterendforge.common.entity.SilkMothEntity;
 import net.minecraft.client.model.ModelBase;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
@@ -18,5 +19,13 @@ public class SilkMothEntityRenderer extends RenderLiving<SilkMothEntity> {
     @Override
     protected ResourceLocation getEntityTexture(SilkMothEntity entity) {
         return TEXTURE;
+    }
+
+    @Override
+    protected void preRenderCallback(SilkMothEntity entity, float partialTickTime) {
+        if (entity.isChild()) {
+            GlStateManager.translate(0.0F, 0.5F, 0.0F);
+            GlStateManager.scale(0.6F, 0.6F, 0.6F);
+        }
     }
 }

@@ -43,6 +43,7 @@ public class DragonflyEntity extends EntityAnimal implements EntityFlying {
 
 	@Override
 	protected void initEntityAI() {
+		this.tasks.addTask(0, new EntityAISwimming(this));
 		this.tasks.addTask(1, new EntityAIMate(this, 1.0D));
 		this.tasks.addTask(2, new EntityAIFollowParent(this, 1.0D));
 		this.tasks.addTask(3, new WanderAroundGoal());
@@ -175,14 +176,12 @@ public class DragonflyEntity extends EntityAnimal implements EntityFlying {
 		private Vec3d getRandomLocation() {
 			int h = BlockHelper.downRay(DragonflyEntity.this.world, DragonflyEntity.this.getPosition(), 16);
 
-			Vec3d rotation = DragonflyEntity.this.getLook(0.0F);
-
-			Vec3d airPos = RandomPositionGenerator.findRandomTargetBlockAwayFrom(DragonflyEntity.this, 8, 7, new Vec3d(0,0,0));
+			Vec3d airPos = RandomPositionGenerator.findRandomTarget(DragonflyEntity.this, 8, 7);
 
 			if (airPos != null) {
 				if (isInVoid(airPos)) {
 					for (int i = 0; i < 8; i++) {
-						airPos = RandomPositionGenerator.findRandomTargetBlockAwayFrom(DragonflyEntity.this, 16, 7, new Vec3d(0,0,0));
+						airPos = RandomPositionGenerator.findRandomTarget(DragonflyEntity.this, 16, 7);
 						if (airPos != null && !isInVoid(airPos)) {
 							return airPos;
 						}

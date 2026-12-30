@@ -79,27 +79,37 @@ public class PedestalTileEntity extends TileEntity implements ITickable
 	{
 		if (world != null && !world.isRemote)
 		{
-//			IBlockState state = world.getBlockState(pos);
-//			if (state.getBlock() instanceof PedestalBlock)
-//			{
-//				state = state.withProperty(PedestalBlock.HAS_ITEM, !isEmpty());
-//				if (activeItem.getItem() == ModItems.ETERNAL_CRYSTAL)
-//				{
-//					state = state.withProperty(PedestalBlock.HAS_LIGHT, true);
-//				}
-//				else
-//				{
-//					state = state.withProperty(PedestalBlock.HAS_LIGHT, false);
-//				}
-//				world.setBlockState(pos, state);
-//			}
+			syncBlockState();
 		}
 		super.markDirty();
+	}
+
+	private void syncBlockState()
+	{
+		if (world == null || world.isRemote)
+		{
+			return;
+		}
+		IBlockState state = world.getBlockState(pos);
+		if (state.getBlock() instanceof PedestalBlock)
+		{
+			boolean hasItem = !isEmpty();
+			boolean hasLight = hasItem && activeItem.getItem() == ModItems.ETERNAL_CRYSTAL;
+			if (state.getValue(PedestalBlock.HAS_ITEM) != hasItem || state.getValue(PedestalBlock.HAS_LIGHT) != hasLight)
+			{
+				state = state.withProperty(PedestalBlock.HAS_ITEM, hasItem).withProperty(PedestalBlock.HAS_LIGHT, hasLight);
+				world.setBlockState(pos, state, 3);
+			}
+		}
 	}
 
 	@Override
 	public void update()
 	{
+		if (world != null && !world.isRemote)
+		{
+			syncBlockState();
+		}
 		if (!isEmpty())
 		{
 			this.age++;

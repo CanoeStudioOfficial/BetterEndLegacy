@@ -34,7 +34,7 @@ public class EternalPedestal extends PedestalBlock
 	public EternalPedestal()
 	{
 		super();
-		this.setDefaultState(this.blockState.getBaseState().withProperty(ACTIVATED, false));
+		this.setDefaultState(super.getDefaultState().withProperty(ACTIVATED, false));
 	}
 
 
@@ -112,6 +112,24 @@ public class EternalPedestal extends PedestalBlock
 	protected BlockStateContainer createBlockState()
 	{
 		return new BlockStateContainer(this,STATE, HAS_ITEM, HAS_LIGHT, ACTIVATED);
+	}
+
+	@Override
+	public int getMetaFromState(IBlockState state)
+	{
+		int meta = super.getMetaFromState(state);
+		if (state.getValue(ACTIVATED))
+		{
+			meta |= 8;
+		}
+		return meta;
+	}
+
+	@Override
+	public IBlockState getStateFromMeta(int meta)
+	{
+		IBlockState state = super.getStateFromMeta(meta & 7);
+		return state.withProperty(ACTIVATED, (meta & 8) != 0);
 	}
 
 	@Nullable

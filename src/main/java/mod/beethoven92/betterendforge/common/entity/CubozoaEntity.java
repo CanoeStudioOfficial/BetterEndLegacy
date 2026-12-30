@@ -3,6 +3,7 @@ package mod.beethoven92.betterendforge.common.entity;
 import java.util.List;
 import java.util.Random;
 
+import mod.beethoven92.betterendforge.common.entity.ai.WaterWanderGoal;
 import mod.beethoven92.betterendforge.common.init.ModBiomes;
 import mod.beethoven92.betterendforge.common.init.ModItems;
 import mod.beethoven92.betterendforge.common.world.biome.BetterEndBiome;
@@ -40,6 +41,11 @@ public class CubozoaEntity extends EntityWaterMob {
 	public CubozoaEntity(World worldIn) {
 		super(worldIn);
 		this.setSize(0.6F, 1F);
+	}
+
+	@Override
+	protected void initEntityAI() {
+		this.tasks.addTask(1, new WaterWanderGoal(this, 0.7F));
 	}
 
 	@Nullable

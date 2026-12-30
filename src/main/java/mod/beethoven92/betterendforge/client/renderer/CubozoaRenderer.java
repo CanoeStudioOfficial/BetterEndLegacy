@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.client.renderer.entity.layers.LayerSpiderEyes;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.MathHelper;
 
 public class CubozoaRenderer extends RenderLiving<CubozoaEntity> {
 	private static final ResourceLocation[] TEXTURE = new ResourceLocation[2];
@@ -21,7 +22,7 @@ public class CubozoaRenderer extends RenderLiving<CubozoaEntity> {
 		this.addLayer(new LayerRenderer<CubozoaEntity>() {
 			@Override
 			public void doRenderLayer(CubozoaEntity entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
-				bindTexture(GLOW[entity.getVariant()]);
+				bindTexture(GLOW[MathHelper.clamp(entity.getVariant(), 0, GLOW.length - 1)]);
 				GlStateManager.enableBlend();
 				GlStateManager.disableAlpha();
 				GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
@@ -59,7 +60,7 @@ public class CubozoaRenderer extends RenderLiving<CubozoaEntity> {
 
 	@Override
 	protected ResourceLocation getEntityTexture(CubozoaEntity entity) {
-		return TEXTURE[entity.getVariant()];
+		return TEXTURE[MathHelper.clamp(entity.getVariant(), 0, TEXTURE.length - 1)];
 	}
 
 	static {

@@ -92,6 +92,16 @@ public class EndLilyBlock extends UnderwaterPlantBlock
 		return new BlockStateContainer(this, SHAPE);
 	}
 
+	@Override
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState().withProperty(SHAPE, TripleShape.fromIndex(meta));
+	}
+
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return state.getValue(SHAPE).getIndex();
+	}
+
 //	@Override
 //	public FluidState getFluidState(IBlockState state)
 //	{

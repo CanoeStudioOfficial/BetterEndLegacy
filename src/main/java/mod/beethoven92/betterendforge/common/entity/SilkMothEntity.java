@@ -77,6 +77,9 @@ public class SilkMothEntity extends EntityAnimal implements EntityFlying {
 		if (tag.hasKey("HivePos")) {
 			hivePos = NBTUtil.getPosFromTag(tag.getCompoundTag("HivePos"));
 			try {
+				if (world.getMinecraftServer() == null) {
+					throw new IllegalStateException("No server");
+				}
 				hiveWorld = world.getMinecraftServer().getWorld(tag.getInteger("HiveWorld"));
 			} catch (Exception e) {
 				BetterEnd.LOGGER.warn("Silk Moth Hive World {} is missing!", tag.getInteger("HiveWorld"));
@@ -89,9 +92,15 @@ public class SilkMothEntity extends EntityAnimal implements EntityFlying {
 	protected void initEntityAI() {
 		this.tasks.addTask(1, new ReturnToHiveGoal());
 		this.tasks.addTask(2, new EntityAIMate(this, 1.0D));
+		this.tasks.addTask(3, new EntityAITempt(this, 1.25D, ModItems.BLOSSOM_BERRY, false));
 		this.tasks.addTask(5, new EntityAIFollowParent(this, 1.25D));
 		this.tasks.addTask(8, new WanderAroundGoal());
 		this.tasks.addTask(9, new EntityAISwimming(this));
+	}
+
+	@Override
+	public boolean isBreedingItem(ItemStack stack) {
+		return stack.getItem() == ModItems.BLOSSOM_BERRY;
 	}
 
 	public void fall(float distance, float damageMultiplier)
@@ -114,13 +123,13 @@ public class SilkMothEntity extends EntityAnimal implements EntityFlying {
 		};
 		birdNavigation.setCanEnterDoors(false);
 		birdNavigation.setCanFloat(false);
-		birdNavigation.setCanOpenDoors(true);
+		birdNavigation.setCanOpenDoors(false);
 		return birdNavigation;
 	}
 
 	@Override
 	public boolean canBePushed() {
-		return false;
+		return true;
 	}
 
 	@Override
@@ -213,9 +222,8 @@ public class SilkMothEntity extends EntityAnimal implements EntityFlying {
 
 		@Nullable
 		private Vec3d getRandomLocation() {
-			Vec3d vec3d3 = SilkMothEntity.this.getLook(0.0F);
-			Vec3d vec3d4 = RandomPositionGenerator.findRandomTargetBlockAwayFrom(SilkMothEntity.this, 8, 7, new Vec3d(0,0,0));
-			return vec3d4 != null ? vec3d4 : RandomPositionGenerator.getLandPos(SilkMothEntity.this, 8, 4);
+			Vec3d target = RandomPositionGenerator.findRandomTarget(SilkMothEntity.this, 8, 7);
+			return target != null ? target : RandomPositionGenerator.getLandPos(SilkMothEntity.this, 8, 4);
 		}
 	}
 
@@ -227,14 +235,15 @@ public class SilkMothEntity extends EntityAnimal implements EntityFlying {
 		@Override
 		public boolean shouldExecute() {
 			return SilkMothEntity.this.hivePos != null && SilkMothEntity.this.hiveWorld == SilkMothEntity.this.world
-					&& SilkMothEntity.this.navigator.noPath() && SilkMothEntity.this.rand.nextInt(16) == 0
+					&& SilkMothEntity.this.navigator.noPath() && SilkMothEntity.this.rand.nextInt(8) == 0
 					&& SilkMothEntity.this.getPositionVector().squareDistanceTo(SilkMothEntity.this.hivePos.getX(),
-					SilkMothEntity.this.hivePos.getY(), SilkMothEntity.this.hivePos.getZ()) < 32;
+					SilkMothEntity.this.hivePos.getY(), SilkMothEntity.this.hivePos.getZ()) < 16384D;
 		}
 
 		@Override
 		public boolean shouldContinueExecuting() {
-			return !SilkMothEntity.this.navigator.noPath() && world.getBlockState(entrance).getBlock()==Blocks.AIR
+			return entrance != null && hivePos != null && !SilkMothEntity.this.navigator.noPath()
+					&& world.getBlockState(entrance).getBlock() == Blocks.AIR
 					&& isHive(world.getBlockState(hivePos));
 		}
 
