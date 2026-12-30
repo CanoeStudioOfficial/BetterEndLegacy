@@ -13,6 +13,7 @@ import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.*;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityFlying;
 import net.minecraft.init.Blocks;
@@ -92,7 +93,7 @@ public class SilkMothEntity extends EntityAnimal implements EntityFlying {
 	protected void initEntityAI() {
 		this.tasks.addTask(1, new ReturnToHiveGoal());
 		this.tasks.addTask(2, new EntityAIMate(this, 1.0D));
-		this.tasks.addTask(3, new EntityAITempt(this, 1.25D, ModItems.BLOSSOM_BERRY, false));
+		this.tasks.addTask(3, new TemptGoal());
 		this.tasks.addTask(5, new EntityAIFollowParent(this, 1.25D));
 		this.tasks.addTask(8, new WanderAroundGoal());
 		this.tasks.addTask(9, new EntityAISwimming(this));
@@ -224,6 +225,58 @@ public class SilkMothEntity extends EntityAnimal implements EntityFlying {
 		private Vec3d getRandomLocation() {
 			Vec3d target = RandomPositionGenerator.findRandomTarget(SilkMothEntity.this, 8, 7);
 			return target != null ? target : RandomPositionGenerator.getLandPos(SilkMothEntity.this, 8, 4);
+		}
+	}
+
+	class TemptGoal extends EntityAIBase {
+		private EntityPlayer temptingPlayer;
+
+		TemptGoal() {
+			this.setMutexBits(3);
+		}
+
+		private boolean isTempting(EntityPlayer player) {
+			return player != null && (player.getHeldItemMainhand().getItem() == ModItems.BLOSSOM_BERRY
+					|| player.getHeldItemOffhand().getItem() == ModItems.BLOSSOM_BERRY);
+		}
+
+		@Override
+		public boolean shouldExecute() {
+			this.temptingPlayer = SilkMothEntity.this.world.getClosestPlayerToEntity(SilkMothEntity.this, 10.0D);
+			return this.isTempting(this.temptingPlayer);
+		}
+
+		@Override
+		public boolean shouldContinueExecuting() {
+			if (this.temptingPlayer == null || !this.temptingPlayer.isEntityAlive()) {
+				return false;
+			}
+			if (!this.isTempting(this.temptingPlayer)) {
+				return false;
+			}
+			if (SilkMothEntity.this.getDistanceSq(this.temptingPlayer) > 100.0D) {
+				return false;
+			}
+			if (SilkMothEntity.this.navigator.noPath()) {
+				SilkMothEntity.this.navigator.tryMoveToEntityLiving(this.temptingPlayer, 1.25D);
+			}
+			return true;
+		}
+
+		@Override
+		public void startExecuting() {
+			SilkMothEntity.this.navigator.tryMoveToEntityLiving(this.temptingPlayer, 1.25D);
+		}
+
+		@Override
+		public void updateTask() {
+			SilkMothEntity.this.getLookHelper().setLookPositionWithEntity(this.temptingPlayer, 30.0F, 30.0F);
+		}
+
+		@Override
+		public void resetTask() {
+			this.temptingPlayer = null;
+			SilkMothEntity.this.navigator.clearPath();
 		}
 	}
 
