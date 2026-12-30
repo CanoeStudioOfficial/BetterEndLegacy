@@ -3,6 +3,7 @@ package mod.beethoven92.betterendforge.common.util;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
 import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 
 import net.minecraft.block.material.Material;
@@ -28,8 +29,14 @@ public final class GrowthPlacer {
 		// placeKeepingWater 只会保留水源（LEVEL == 0），如果水柱是从上方流下的流动/下落水，
 		// 生长替换时会把水消耗掉；因此这里对任意水方块都使用 placeWithWater 强制保留水。
 		// flag 2: 同步客户端，但不触发邻接方块更新/物理校验
-		if (world.getBlockState(pos).getMaterial() == Material.WATER) {
+		IBlockState old = world.getBlockState(pos);
+		boolean water = old.getMaterial() == Material.WATER || Waterlogging.hasWater(world, pos);
+		if (water) {
 			Waterlogging.placeWithWater(world, pos, state, 2);
+			if (!Waterlogging.hasWater(world, pos)) {
+				// 部分环境（例如流动水/世界生成阶段）放置后含水没有成功写回，这里再强制补一次。
+				Waterlogging.setWater(world, pos, true, 2);
+			}
 		} else {
 			Waterlogging.placeKeepingWater(world, pos, state, 2);
 		}
@@ -37,6 +44,12 @@ public final class GrowthPlacer {
 	}
 
 	public void notifyNeighbours() {
+		for (BlockPos pos : placed) {
+			IBlockState state = world.getBlockState(pos);
+			if (state.getBlock() instanceof Waterloggable && !Waterlogging.hasWater(world, pos)) {
+				Waterlogging.setWater(world, pos, true, 2);
+			}
+		}
 		for (BlockPos pos : placed) {
 			IBlockState state = world.getBlockState(pos);
 			world.notifyNeighborsRespectDebug(pos, state.getBlock(), true);

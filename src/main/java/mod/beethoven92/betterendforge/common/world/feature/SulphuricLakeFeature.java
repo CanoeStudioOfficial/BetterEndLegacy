@@ -14,6 +14,7 @@ import mod.beethoven92.betterendforge.common.util.BlockHelper;
 import mod.beethoven92.betterendforge.common.util.FeatureHelper;
 import mod.beethoven92.betterendforge.common.util.ModMathHelper;
 import mod.beethoven92.betterendforge.common.world.generator.OpenSimplexNoise;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
@@ -82,7 +83,7 @@ public class SulphuricLakeFeature extends WorldGenerator
 							}
 							else 
 							{
-								if (!isAbsoluteBorder(world, POS)) 
+								if (!isAbsoluteBorder(world, POS) && isSolidGround(world.getBlockState(POS.down()))) 
 								{
 									BlockHelper.setWithoutUpdate(world, POS, Blocks.WATER);
 									//world.getPendingFluidTicks().scheduleTick(POS, Fluids.WATER, 0);
@@ -106,7 +107,7 @@ public class SulphuricLakeFeature extends WorldGenerator
 								}
 							}
 						}
-						else 
+						else if (isSolidGround(world.getBlockState(POS.down())))
 						{
 							BlockHelper.setWithoutUpdate(world, POS, Blocks.WATER);
 							brimstone.remove(POS);
@@ -118,7 +119,7 @@ public class SulphuricLakeFeature extends WorldGenerator
 									brimstone.add(offseted);
 								}
 							}
-							if (isDeepWater(world, POS)) 
+							if (isDeepWater(world, POS) && isSolidGround(world.getBlockState(POS.down(2)))) 
 							{
 								BlockHelper.setWithoutUpdate(world, POS.move(EnumFacing.DOWN), Blocks.WATER);
 								brimstone.remove(POS);
@@ -162,6 +163,7 @@ public class SulphuricLakeFeature extends WorldGenerator
 			}
 		}
 		
+		brimstone.removeIf((bpos) -> !isSolidGround(world.getBlockState(bpos)));
 		brimstone.forEach((bpos) -> {
 			placeBrimstone(world, bpos, rand);
 		});
@@ -238,6 +240,12 @@ public class SulphuricLakeFeature extends WorldGenerator
 		return ModBlocks.BRIMSTONE.getDefaultState();
 	}
 	
+	private static boolean isSolidGround(IBlockState state)
+	{
+		return state.getMaterial().isSolid() && state.getMaterial() != Material.WATER && state.getMaterial() != Material.LAVA
+				&& state.getMaterial() != Material.PLANTS && state.getMaterial() != Material.VINE;
+	}
+
 	private void makeShards(World world, BlockPos pos, Random random)
 	{
 		for (EnumFacing dir: BlockHelper.DIRECTIONS)
@@ -245,11 +253,7 @@ public class SulphuricLakeFeature extends WorldGenerator
 			BlockPos side;
 			if (random.nextInt(16) == 0 && world.getBlockState((side = pos.offset(dir))).getBlock()==(Blocks.WATER))
 			{
-				IBlockState state = ModBlocks.SULPHUR_CRYSTAL.getDefaultState()
-						//.withProperty(SulphurCrystalBlock.WATERLOGGED, true) TODO CHECK
-						.withProperty(SulphurCrystalBlock.FACING, dir)
-						.withProperty(SulphurCrystalBlock.AGE, random.nextInt(3));
-				BlockHelper.setWithoutUpdate(world, side, state);
+				SulphurCrystalBlock.placeNatural(world, side, dir, random.nextInt(3), BlockHelper.SET_SILENT);
 			}
 		}
 	}

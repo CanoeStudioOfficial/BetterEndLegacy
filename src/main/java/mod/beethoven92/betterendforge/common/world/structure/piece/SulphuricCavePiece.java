@@ -170,14 +170,14 @@ public class SulphuricCavePiece extends BasePiece
 						IBlockState state = chunk.getBlockState(mut);
 						if (isReplaceable(state))
 						{
-							chunk.setBlockState(mut, y < waterLevel ? WATER : CAVE_AIR);
+							setState(world, wx, y, wz, y < waterLevel ? WATER : CAVE_AIR);
 						}
 					}
 					else if (dist < r2 * r2)
 					{
 						mut.setY(y);
 						IBlockState state = chunk.getBlockState(mut);
-						if (ModTags.GEN_TERRAIN.contains(state.getBlock()) || state.getBlock() == Blocks.AIR)
+						if (ModTags.GEN_TERRAIN.contains(state.getBlock()))
 						{
 							double v = noise.eval(wx * 0.1D, y * 0.1D, wz * 0.1D)
 									+ noise.eval(wx * 0.03D, y * 0.03D, wz * 0.03D) * 0.5D;
@@ -187,7 +187,7 @@ public class SulphuricCavePiece extends BasePiece
 							}
 							else
 							{
-								chunk.setBlockState(mut, rock);
+								setState(world, wx, y, wz, rock);
 							}
 						}
 					}
@@ -346,7 +346,12 @@ public class SulphuricCavePiece extends BasePiece
 				int pzz = wz + dir.getZOffset();
 				if (random.nextBoolean() && getState(world, pxx, y, pzz).getBlock() == Blocks.WATER)
 				{
+					BlockPos wormPos = new BlockPos(pxx, y, pzz);
 					setState(world, pxx, y, pzz, ModBlocks.TUBE_WORM.getDefaultState().withProperty(UnderwaterWallPlantBlock.FACING, dir));
+					if (!com.canoestudio.retrofuturecore.waterlog.Waterlogging.hasWater(world, wormPos))
+					{
+						com.canoestudio.retrofuturecore.waterlog.Waterlogging.setWater(world, wormPos, true, 2);
+					}
 				}
 			}
 			y++;
@@ -383,12 +388,26 @@ public class SulphuricCavePiece extends BasePiece
 		{
 			return;
 		}
-		Chunk chunk = world.getChunk(x >> 4, z >> 4);
-		chunk.setBlockState(new BlockPos(x & 15, y, z & 15), state);
+		BlockPos.PooledMutableBlockPos pos = BlockPos.PooledMutableBlockPos.retain(x, y, z);
+		try
+		{
+			// 必须走 World.setBlockState 才能把方块变化同步给客户端并正确更新光照/高度图，
+			// 否则已加载区块的结构改动会留下“幽灵方块”。
+			world.setBlockState(pos, state, 2);
+		}
+		finally
+		{
+			pos.release();
+		}
 	}
 
 	private static boolean isReplaceable(IBlockState state)
 	{
+		// 不要把空气（已有洞穴/虚空）当作可雕刻地形，避免悬空生成水与硫磺方块。
+		if (state.getBlock() == Blocks.AIR || state.getMaterial() == Material.AIR)
+		{
+			return false;
+		}
 		return ModTags.GEN_TERRAIN.contains(state.getBlock())
 				|| SulphurFloorMix.isDepositBlock(state)
 				|| state.getBlock() == ModBlocks.HYDROTHERMAL_VENT
@@ -438,10 +457,7 @@ public class SulphuricCavePiece extends BasePiece
 			BlockPos side = pos.offset(dir);
 			if (random.nextInt(16) == 0 && getState(world, side.getX(), side.getY(), side.getZ()).getBlock() == Blocks.WATER)
 			{
-				IBlockState state = ModBlocks.SULPHUR_CRYSTAL.getDefaultState()
-						.withProperty(SulphurCrystalBlock.FACING, dir)
-						.withProperty(SulphurCrystalBlock.AGE, random.nextInt(3));
-				setState(world, side.getX(), side.getY(), side.getZ(), state);
+				SulphurCrystalBlock.placeNatural(world, side, dir, random.nextInt(3), 2);
 			}
 		}
 	}

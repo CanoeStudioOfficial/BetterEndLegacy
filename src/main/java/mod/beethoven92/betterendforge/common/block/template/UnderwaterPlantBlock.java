@@ -79,6 +79,21 @@ public class UnderwaterPlantBlock extends BlockBush implements IGrowable, IShear
 	}
 
 	@Override
+	public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
+		super.onBlockAdded(worldIn, pos, state);
+		ensureWater(worldIn, pos);
+	}
+
+	private static void ensureWater(World worldIn, BlockPos pos) {
+		if (worldIn.isRemote || !worldIn.isBlockLoaded(pos)) {
+			return;
+		}
+		if (!Waterlogging.hasWater(worldIn, pos)) {
+			Waterlogging.setWater(worldIn, pos, true, 2);
+		}
+	}
+
+	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		validateSurvival(worldIn, pos, state);
 	}

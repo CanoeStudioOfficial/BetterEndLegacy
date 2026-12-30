@@ -107,6 +107,63 @@ public class  BlockHelper {
 		world.setBlockState(pos, block.getDefaultState(), SET_SILENT);
 	}
 
+	/**
+	 * 清理生成后残留的悬空水柱和完全悬空的硫磺岩/硫磺方块，避免生成出现“幽灵方块”。
+	 */
+	public static void fixFloatingFluids(World world, BlockPos start, BlockPos end) {
+		MutableBlockPos pos = new MutableBlockPos();
+		for (int x = start.getX(); x <= end.getX(); x++) {
+			for (int z = start.getZ(); z <= end.getZ(); z++) {
+				for (int y = start.getY(); y <= end.getY(); y++) {
+					pos.setPos(x, y, z);
+					IBlockState state = world.getBlockState(pos);
+					if (state.getBlock() == Blocks.WATER || state.getBlock() == Blocks.FLOWING_WATER) {
+						IBlockState below = world.getBlockState(pos.down());
+						if (below.getBlock() == Blocks.AIR) {
+							int yy = y;
+							while (yy <= end.getY()) {
+								pos.setPos(x, yy, z);
+								IBlockState above = world.getBlockState(pos);
+								if (above.getBlock() != Blocks.WATER && above.getBlock() != Blocks.FLOWING_WATER) {
+									break;
+								}
+								setWithoutUpdate(world, pos, AIR);
+								yy++;
+							}
+						} else if (!below.getMaterial().isLiquid()) {
+							for (EnumFacing dir : HORIZONTAL_DIRECTIONS) {
+								if (world.isAirBlock(pos.offset(dir))) {
+									world.scheduleUpdate(pos.toImmutable(), state.getBlock(), 0);
+									break;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		for (int x = start.getX(); x <= end.getX(); x++) {
+			for (int z = start.getZ(); z <= end.getZ(); z++) {
+				for (int y = start.getY(); y <= end.getY(); y++) {
+					pos.setPos(x, y, z);
+					IBlockState state = world.getBlockState(pos);
+					if (state.getBlock() == ModBlocks.BRIMSTONE || state.getBlock() == ModBlocks.SULPHURIC_ROCK.stone) {
+						boolean attached = false;
+						for (EnumFacing dir : EnumFacing.values()) {
+							if (!world.isAirBlock(pos.offset(dir))) {
+								attached = true;
+								break;
+							}
+						}
+						if (!attached) {
+							setWithoutUpdate(world, pos, AIR);
+						}
+					}
+				}
+			}
+		}
+	}
+
 	public static void fixBlocks(World world, BlockPos start, BlockPos end) {
 		if(1==1)return;
 		IBlockState state;

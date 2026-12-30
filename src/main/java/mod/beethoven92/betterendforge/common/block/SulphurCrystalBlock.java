@@ -4,22 +4,25 @@ import java.util.EnumMap;
 import java.util.Random;
 
 import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
+import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 import com.google.common.collect.Maps;
 
 import mod.beethoven92.betterendforge.common.block.template.AttachedBlock;
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
 import mod.beethoven92.betterendforge.common.init.ModItems;
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -29,8 +32,6 @@ public class SulphurCrystalBlock extends AttachedBlock implements Waterloggable 
 	private static final EnumMap<EnumFacing, AxisAlignedBB> BOUNDING_SHAPES = Maps.newEnumMap(EnumFacing.class);
 	public static final int MAX_AGE = 2;
 	public static final PropertyInteger AGE = PropertyInteger.create("age", 0, MAX_AGE);
-	/** 4 位 metadata 装不下 facing(6 种) × age(3 种) = 18 种组合，因此只用最高位保存"已长成"，低 3 位保存朝向。 */
-	private static final int GROWN_META_BIT = 8;
 
 	static {
 		BOUNDING_SHAPES.put(EnumFacing.UP, new AxisAlignedBB(0.125, 0.0, 0.125, 0.875, 0.5, 0.875));
@@ -46,33 +47,19 @@ public class SulphurCrystalBlock extends AttachedBlock implements Waterloggable 
 		this.setTickRandomly(true);
 	}
 
-	@Override
-	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-		return BOUNDING_SHAPES.get(state.getValue(FACING));
-	}
-
-	@Override
-	protected boolean canPlaceBlock(World worldIn, BlockPos pos, EnumFacing direction)
-	{
-		BlockPos blockPos = pos.offset(direction.getOpposite());
-		return worldIn.getBlockState(blockPos).getBlock() == ModBlocks.BRIMSTONE;
-	}
-
-
+	/**
+	 * 1.12 的方块 metadata 只有 4 位，装不下 facing(6) × age(3) = 18 种组合。
+	 * 这里把 age(0..2) 存进 metadata，朝向在读取世界时从相邻的硫磺岩重新解析出来
+	 * （晶体只能贴在硫磺岩上），这样三个生长阶段都能正确保存/同步，不会再丢失 age=1。
+	 */
 	@Override
 	public int getMetaFromState(IBlockState state) {
-		int meta = state.getValue(FACING).getIndex();
-		if (state.getValue(AGE) == MAX_AGE) {
-			meta |= GROWN_META_BIT;
-		}
-		return meta;
+		return state.getValue(AGE);
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		EnumFacing facing = EnumFacing.byIndex(meta & 7);
-		int age = (meta & GROWN_META_BIT) != 0 ? MAX_AGE : 0;
-		return this.getDefaultState().withProperty(FACING, facing).withProperty(AGE, age);
+		return this.getDefaultState().withProperty(AGE, MathHelper.clamp(meta & 3, 0, MAX_AGE));
 	}
 
 	@Override
@@ -80,31 +67,115 @@ public class SulphurCrystalBlock extends AttachedBlock implements Waterloggable 
 		return new BlockStateContainer(this, FACING, AGE);
 	}
 
-	/**
-	 * 只有长成的晶体（age == MAX_AGE）会掉落晶硫，未长成的按原版只吃精准采集的自身掉落。
-	 * 原来这里比较的是 {@code AGE == 3}，而 age 属性的上限是 2，条件永远不成立，导致晶体从不掉落。
-	 */
-	public int quantityDropped(IBlockState state, int fortune, Random random)
-	{
-		if(state.getValue(AGE) == MAX_AGE) {
-			return 1 + random.nextInt(3) + random.nextInt(fortune + 1);
-		}else {
-			return 0;
+	private static EnumFacing findFacing(IBlockState state, IBlockAccess world, BlockPos pos) {
+		EnumFacing stored = state.getValue(FACING);
+		if (world == null || pos == null) {
+			return stored;
 		}
-	}
-	protected ItemStack getSilkTouchDrop(IBlockState state)
-	{
-		return new ItemStack(this, 1, 0);
+		if (world.getBlockState(pos.offset(stored.getOpposite())).getBlock() == ModBlocks.BRIMSTONE) {
+			return stored;
+		}
+		for (EnumFacing dir : EnumFacing.values()) {
+			if (world.getBlockState(pos.offset(dir.getOpposite())).getBlock() == ModBlocks.BRIMSTONE) {
+				return dir;
+			}
+		}
+		return stored;
 	}
 
-	public Item getItemDropped(IBlockState state, Random rand, int fortune)
-	{
-		return ModItems.CRYSTALLINE_SULPHUR;
+	private static boolean hasBrimstone(World world, BlockPos pos) {
+		for (EnumFacing dir : EnumFacing.values()) {
+			if (world.getBlockState(pos.offset(dir)).getBlock() == ModBlocks.BRIMSTONE) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Override
+	public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
+		return state.withProperty(FACING, findFacing(state, worldIn, pos));
+	}
+
+	@Override
+	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+		return BOUNDING_SHAPES.get(findFacing(state, source, pos));
+	}
+
+	@Override
+	public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+		return getBoundingBox(state, source, pos);
+	}
+
+	@Override
+	protected boolean canPlaceBlock(World worldIn, BlockPos pos, EnumFacing direction) {
+		BlockPos blockPos = pos.offset(direction.getOpposite());
+		return worldIn.getBlockState(blockPos).getBlock() == ModBlocks.BRIMSTONE;
+	}
+
+	@Override
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, net.minecraft.block.Block blockIn, BlockPos fromPos) {
+		if (!hasBrimstone(worldIn, pos)) {
+			if (!worldIn.isRemote) {
+				this.dropBlockAsItem(worldIn, pos, state, 0);
+			}
+			worldIn.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+		}
+	}
+
+	public static IBlockState naturalState(EnumFacing facing, int age) {
+		return ModBlocks.SULPHUR_CRYSTAL.getDefaultState()
+				.withProperty(FACING, facing)
+				.withProperty(AGE, MathHelper.clamp(age, 0, MAX_AGE));
+	}
+
+	/**
+	 * 生成/生长晶体时使用：替换水源时显式保留含水，和 26.3 的 naturalState 一致。
+	 */
+	public static void placeNatural(World world, BlockPos pos, EnumFacing facing, int age, int flags) {
+		IBlockState state = naturalState(facing, age);
+		IBlockState replaced = world.getBlockState(pos);
+		if (replaced.getMaterial() == Material.WATER || Waterlogging.hasWater(world, pos)) {
+			Waterlogging.placeWithWater(world, pos, state, flags);
+			if (!Waterlogging.hasWater(world, pos)) {
+				Waterlogging.setWater(world, pos, true, flags & ~1);
+			}
+		} else {
+			Waterlogging.placeKeepingWater(world, pos, state, flags);
+		}
+	}
+
+	@Override
+	public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+		if (state.getValue(AGE) == MAX_AGE) {
+			drops.add(new ItemStack(ModItems.CRYSTALLINE_SULPHUR, 1 + RANDOM.nextInt(3)));
+		} else {
+			drops.add(new ItemStack(this, 1, 0));
+		}
+	}
+
+	@Override
+	protected ItemStack getSilkTouchDrop(IBlockState state) {
+		int count = state.getValue(AGE) == MAX_AGE ? 1 + RANDOM.nextInt(3) : 1;
+		return new ItemStack(this, count, 0);
+	}
+
+	@Override
+	public Item getItemDropped(IBlockState state, Random rand, int fortune) {
+		return state.getValue(AGE) == MAX_AGE ? ModItems.CRYSTALLINE_SULPHUR : Item.getItemFromBlock(this);
+	}
+
+	@Override
+	public int quantityDropped(IBlockState state, int fortune, Random random) {
+		if (state.getValue(AGE) == MAX_AGE) {
+			return 1 + random.nextInt(3);
+		}
+		return 1;
 	}
 
 	@SideOnly(Side.CLIENT)
-	public BlockRenderLayer getRenderLayer()
-	{
+	@Override
+	public BlockRenderLayer getRenderLayer() {
 		return BlockRenderLayer.CUTOUT_MIPPED;
 	}
 

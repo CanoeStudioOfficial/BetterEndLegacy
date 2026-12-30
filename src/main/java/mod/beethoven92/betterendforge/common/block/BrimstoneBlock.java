@@ -50,19 +50,23 @@ public class BrimstoneBlock extends Block
 				IBlockState sideState = worldIn.getBlockState(side);
 				if (sideState.getBlock() instanceof SulphurCrystalBlock)
 				{
-					if (sideState.getValue(SulphurCrystalBlock.AGE) < 2 && Waterlogging.hasWater(worldIn, side))
+					if (sideState.getValue(SulphurCrystalBlock.AGE) < SulphurCrystalBlock.MAX_AGE && Waterlogging.hasWater(worldIn, side))
 					{
 						int age = sideState.getValue(SulphurCrystalBlock.AGE) + 1;
-						worldIn.setBlockState(side, sideState.withProperty(SulphurCrystalBlock.AGE, age));
+						IBlockState grown = sideState.withProperty(SulphurCrystalBlock.AGE, age);
+						if (Waterlogging.hasWater(worldIn, side))
+						{
+							Waterlogging.placeKeepingWater(worldIn, side, grown, 3);
+						}
+						else
+						{
+							worldIn.setBlockState(side, grown, 3);
+						}
 					}
 				}
 				else if (Waterlogging.hasWater(worldIn, side))
 				{
-					IBlockState crystal = ModBlocks.SULPHUR_CRYSTAL.getDefaultState()
-							.withProperty(SulphurCrystalBlock.FACING, dir)
-							//.withProperty(SulphurCrystalBlock.WATERLOGGED, true)
-							.withProperty(SulphurCrystalBlock.AGE, 0);
-					worldIn.setBlockState(side, crystal);
+					SulphurCrystalBlock.placeNatural(worldIn, side, dir, 0, 3);
 				}
 			}
 		}

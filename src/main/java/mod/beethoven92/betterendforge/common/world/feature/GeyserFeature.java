@@ -224,6 +224,10 @@ public class GeyserFeature extends WorldGenerator
 							if (rand.nextBoolean() && world.getBlockState(p). getBlock()== (Blocks.WATER))
 							{
 								BlockHelper.setWithoutUpdate(world, p, ModBlocks.TUBE_WORM.getDefaultState().withProperty(WallPlantBlock.FACING, dir));
+								if (!com.canoestudio.retrofuturecore.waterlog.Waterlogging.hasWater(world, p))
+								{
+									com.canoestudio.retrofuturecore.waterlog.Waterlogging.setWater(world, p, true, 2);
+								}
 							}
 						}
 						mut.setY(mut.getY() + 1);
@@ -281,7 +285,7 @@ public class GeyserFeature extends WorldGenerator
 		double distance = radius1 * 1.7;
 		BlockPos start = pos.add(-distance, -halfHeight - 15 - distance, -distance);
 		BlockPos end = pos.add(distance, -halfHeight - 5 + distance, distance);
-		BlockHelper.fixBlocks(world, start, end);
+		BlockHelper.fixFloatingFluids(world, start, end);
 
 		return true;
 	}

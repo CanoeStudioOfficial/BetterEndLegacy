@@ -110,7 +110,7 @@ public class SulphuricCaveFeature extends WorldGenerator
 					else if (dist < r2 * r2) 
 					{
 						state = world.getBlockState(mut);
-						if (ModTags.GEN_TERRAIN.contains(state.getBlock()) || state.getBlock()==(Blocks.AIR))
+						if (ModTags.GEN_TERRAIN.contains(state.getBlock()))
 						{
 							double v = noise.eval(x * 0.1, y * 0.1, z * 0.1) + noise.eval(x * 0.03, y * 0.03, z * 0.03) * 0.5;
 							if (v > 0.4) 
@@ -157,6 +157,10 @@ public class SulphuricCaveFeature extends WorldGenerator
 								if (rand.nextBoolean() && world.getBlockState(p).getBlock()==(Blocks.WATER))
 								{
 									BlockHelper.setWithoutUpdate(world, p, ModBlocks.TUBE_WORM.getDefaultState().withProperty(UnderwaterWallPlantBlock.FACING, dir));
+									if (!com.canoestudio.retrofuturecore.waterlog.Waterlogging.hasWater(world, p))
+									{
+										com.canoestudio.retrofuturecore.waterlog.Waterlogging.setWater(world, p, true, 2);
+									}
 								}
 							}
 							mut.setY(mut.getY() + 1);
@@ -183,7 +187,13 @@ public class SulphuricCaveFeature extends WorldGenerator
 
 	private boolean isReplaceable(IBlockState state)
 	{
+		// 不要把空气（洞穴/虚空）当成可雕刻地形，否则洞穴结构会悬空生成水与硫磺方块。
+		if (state.getBlock() == Blocks.AIR || state.getMaterial() == Material.AIR)
+		{
+			return false;
+		}
 		return ModTags.GEN_TERRAIN.contains(state.getBlock())
+				|| SulphurFloorMix.isDepositBlock(state)
 				|| state.getBlock()==(ModBlocks.HYDROTHERMAL_VENT)
 				|| state.getBlock()==(ModBlocks.VENT_BUBBLE_COLUMN)
 				|| state.getBlock()==(ModBlocks.SULPHUR_CRYSTAL)
@@ -222,11 +232,7 @@ public class SulphuricCaveFeature extends WorldGenerator
 			BlockPos side;
 			if (random.nextInt(16) == 0 && world.getBlockState((side = pos.offset(dir))).getBlock()==(Blocks.WATER))
 			{
-				IBlockState state = ModBlocks.SULPHUR_CRYSTAL.getDefaultState()
-						//.withProperty(SulphurCrystalBlock.WATERLOGGED, true)
-						.withProperty(SulphurCrystalBlock.FACING, dir)
-						.withProperty(SulphurCrystalBlock.AGE, random.nextInt(3));
-				BlockHelper.setWithoutUpdate(world, side, state);
+				SulphurCrystalBlock.placeNatural(world, side, dir, random.nextInt(3), BlockHelper.SET_SILENT);
 			}
 		}
 	}
