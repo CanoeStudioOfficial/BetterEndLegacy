@@ -6,7 +6,12 @@ import mod.beethoven92.betterendforge.common.init.ModTags;
 import mod.beethoven92.betterendforge.common.util.BlockHelper;
 import mod.beethoven92.betterendforge.common.util.ModMathHelper;
 import mod.beethoven92.betterendforge.common.util.StructureHelper;
+import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.ResourceLocation;
@@ -15,13 +20,26 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
+import net.minecraft.world.gen.structure.template.ITemplateProcessor;
 import net.minecraft.world.gen.structure.template.PlacementSettings;
 import net.minecraft.world.gen.structure.template.Template;
+import net.minecraft.world.storage.loot.LootTableList;
 
 public class CrashedShipFeature extends NBTFeature
 {
-//	private static final StructureProcessor REPLACER; TODO CHECK
 	private static final String STRUCTURE_PATH = "/data/minecraft/structures/end_city/ship.nbt";
+	private static final String LEGACY_STRUCTURE_PATH = "/assets/minecraft/structures/endcity/ship.nbt";
+	private static final ITemplateProcessor REPLACER = (world, pos, info) -> {
+		if (info == null) {
+			return null;
+		}
+		IBlockState state = info.blockState;
+		Block block = state.getBlock();
+		if (block == Blocks.AIR || block == Blocks.STRUCTURE_BLOCK || block == Blocks.MOB_SPAWNER || state.getMaterial() == Material.CLOTH) {
+			return null;
+		}
+		return info;
+	};
 	private Template structure;
 	
 //	static
@@ -52,13 +70,23 @@ public class CrashedShipFeature extends NBTFeature
 	@Override
 	protected Template getStructure(World world, BlockPos pos, Random random) 
 	{
-		if (structure == null && world instanceof WorldServer)
+		if (structure == null)
 		{
-			structure = ((WorldServer)world).getStructureTemplateManager().getTemplate(world.getMinecraftServer(), new ResourceLocation("end_city/ship"));
-			if (structure == null) 
+			Template template = null;
+			if (world instanceof WorldServer)
 			{
-				structure = StructureHelper.readStructure(STRUCTURE_PATH);
+				/** 1.12 的 TemplateManager.getTemplate 在找不到模板时会返回空模板并污染缓存，这里改用 get 并按 1.12 路径读取。 */
+				template = ((WorldServer)world).getStructureTemplateManager().get(world.getMinecraftServer(), new ResourceLocation("minecraft", "endcity/ship"));
 			}
+			if (template == null || BlockPos.ORIGIN.equals(template.getSize()))
+			{
+				template = StructureHelper.readStructure(LEGACY_STRUCTURE_PATH);
+			}
+			if (template == null || BlockPos.ORIGIN.equals(template.getSize()))
+			{
+				template = StructureHelper.readStructure(STRUCTURE_PATH);
+			}
+			structure = template;
 		}
 		return structure;
 	}
@@ -96,7 +124,7 @@ public class CrashedShipFeature extends NBTFeature
 	@Override
 	protected void addStructureData(PlacementSettings data) 
 	{
-		//data.addProcessor(BlockIgnoreStructureProcessor.AIR_AND_STRUCTURE_BLOCK).addProcessor(REPLACER).setIgnoreEntities(true);
+		data.setIgnoreEntities(true);
 	}
 
 	@Override
@@ -121,10 +149,23 @@ public class CrashedShipFeature extends NBTFeature
 		bounds = StructureHelper.intersectBoxes(bounds, structB);
 
 		addStructureData(placementData);
-		structure.addBlocksToWorld(world, center, placementData.setBoundingBox(bounds), 2);
+		structure.addBlocksToWorld(world, center, REPLACER, placementData.setBoundingBox(bounds), 2);
 
 		StructureHelper.erodeIntense(world, bounds, rand);
 		BlockHelper.fixBlocks(world, new BlockPos(bounds.minX, bounds.minY, bounds.minZ), new BlockPos(bounds.maxX, bounds.maxY, bounds.maxZ));
+
+		for (BlockPos chestPos : BlockPos.getAllInBoxMutable(new BlockPos(bounds.minX, bounds.minY, bounds.minZ), new BlockPos(bounds.maxX, bounds.maxY, bounds.maxZ)))
+		{
+			TileEntity tile = world.getTileEntity(chestPos);
+			if (tile instanceof TileEntityChest)
+			{
+				TileEntityChest chest = (TileEntityChest) tile;
+				if (chest.getLootTable() == null)
+				{
+					chest.setLootTable(LootTableList.CHESTS_END_CITY_TREASURE, rand.nextLong());
+				}
+			}
+		}
 
 		return true;
 	}

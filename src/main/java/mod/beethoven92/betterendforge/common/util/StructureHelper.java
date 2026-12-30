@@ -73,6 +73,9 @@ public class StructureHelper {
     public static Template readStructure(String path) {
         try {
             InputStream inputstream = StructureHelper.class.getResourceAsStream(path);
+            if (inputstream == null) {
+                return null;
+            }
             return readStructureFromStream(inputstream);
         } catch (IOException e) {
             e.printStackTrace();
