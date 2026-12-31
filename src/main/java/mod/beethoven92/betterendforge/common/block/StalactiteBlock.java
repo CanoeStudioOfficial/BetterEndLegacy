@@ -2,7 +2,7 @@ package mod.beethoven92.betterendforge.common.block;
 
 import java.util.Random;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 
 import mod.beethoven92.betterendforge.common.util.AdvMathHelper;
 import mod.beethoven92.betterendforge.common.util.BlockHelper;
@@ -28,7 +28,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class StalactiteBlock extends Block implements Waterloggable {
+public class StalactiteBlock extends Block implements BeWaterloggable {
 	public static final PropertyBool IS_FLOOR = PropertyBool.create("is_floor");
 	public static final PropertyInteger SIZE = PropertyInteger.create("size", 0, 7);
 	private static final AxisAlignedBB[] SHAPES;

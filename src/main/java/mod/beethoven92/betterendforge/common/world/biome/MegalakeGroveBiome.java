@@ -24,6 +24,7 @@ public class MegalakeGroveBiome extends BetterEndBiome
 				setWaterColor(96, 163, 255).
 				setWaterFogColor(96, 163, 255).
 				setFogDensity(2.0F).
+				setTerrainHeight(0F).
 				setParticles(EndParticleType.GLOWING_SPHERE, 0.001F).
 				setMusic(BetterEndMusicNames.MUSIC_WATER).
 				setAmbientSound(ModSoundEvents.AMBIENT_MEGALAKE_GROVE).

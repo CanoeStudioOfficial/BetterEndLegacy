@@ -3,11 +3,11 @@ package mod.beethoven92.betterendforge.common.block;
 import java.util.EnumMap;
 import java.util.Random;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
 import com.google.common.collect.Maps;
 
 import mod.beethoven92.betterendforge.common.block.template.AttachedBlock;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
 import mod.beethoven92.betterendforge.common.init.ModItems;
 import net.minecraft.block.material.Material;
@@ -28,7 +28,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class SulphurCrystalBlock extends AttachedBlock implements Waterloggable {
+public class SulphurCrystalBlock extends AttachedBlock implements BeWaterloggable {
 	private static final EnumMap<EnumFacing, AxisAlignedBB> BOUNDING_SHAPES = Maps.newEnumMap(EnumFacing.class);
 	public static final int MAX_AGE = 2;
 	public static final PropertyInteger AGE = PropertyInteger.create("age", 0, MAX_AGE);
@@ -135,13 +135,13 @@ public class SulphurCrystalBlock extends AttachedBlock implements Waterloggable 
 	public static void placeNatural(World world, BlockPos pos, EnumFacing facing, int age, int flags) {
 		IBlockState state = naturalState(facing, age);
 		IBlockState replaced = world.getBlockState(pos);
-		if (replaced.getMaterial() == Material.WATER || Waterlogging.hasWater(world, pos)) {
-			Waterlogging.placeWithWater(world, pos, state, flags);
-			if (!Waterlogging.hasWater(world, pos)) {
-				Waterlogging.setWater(world, pos, true, flags & ~1);
+		if (replaced.getMaterial() == Material.WATER || WaterlogCompat.hasWater(world, pos)) {
+			WaterlogCompat.placeWithWater(world, pos, state, flags);
+			if (!WaterlogCompat.hasWater(world, pos)) {
+				WaterlogCompat.setWater(world, pos, true, flags & ~1);
 			}
 		} else {
-			Waterlogging.placeKeepingWater(world, pos, state, flags);
+			WaterlogCompat.placeKeepingWater(world, pos, state, flags);
 		}
 	}
 

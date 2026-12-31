@@ -21,6 +21,7 @@ public class SulphurSpringsBiome extends BetterEndBiome
 				setWaterColor(219, 159, 48).
 				setWaterFogColor(30, 65, 61).
 				setCaves(false).
+				setTerrainHeight(0F).
 				setSurface(ModConfiguredSurfaceBuilders.SULPHURIC_SURFACE).
 				//setSurface(ModConfiguredSurfaceBuilders.get(ModConfiguredSurfaceBuilders.SULPHURIC_SURFACE)).
 				setAmbientSound(ModSoundEvents.AMBIENT_SULPHUR_SPRINGS).

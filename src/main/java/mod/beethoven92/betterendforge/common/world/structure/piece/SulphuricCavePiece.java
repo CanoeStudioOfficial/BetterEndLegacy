@@ -4,8 +4,10 @@ import java.util.Random;
 import java.util.Set;
 
 import com.google.common.collect.Sets;
-import com.canoestudio.retrofuturegamedrops.sulfur.BlockSulfurSpike;
-import com.canoestudio.retrofuturegamedrops.sulfur.Thickness;
+import com.google.common.base.Optional;
+
+import mod.beethoven92.betterendforge.common.integration.RetroCompat;
+import net.minecraft.block.properties.IProperty;
 import mod.beethoven92.betterendforge.common.block.BrimstoneBlock;
 import mod.beethoven92.betterendforge.common.block.SulphurCrystalBlock;
 import mod.beethoven92.betterendforge.common.block.template.UnderwaterWallPlantBlock;
@@ -217,13 +219,17 @@ public class SulphuricCavePiece extends BasePiece
 
 	private static Block sulfurSpikeBlock()
 	{
+		if (!RetroCompat.isLoaded())
+		{
+			return null;
+		}
 		return BackportCompat.block("sulfur_spike");
 	}
 
 	private void placeSulfurSpikeClusters(World world, Random random, int x0, int x1, int z0, int z1, int y1, int y2)
 	{
 		Block spike = sulfurSpikeBlock();
-		if (!(spike instanceof BlockSulfurSpike))
+		if (spike == null)
 		{
 			return;
 		}
@@ -292,24 +298,51 @@ public class SulphuricCavePiece extends BasePiece
 			{
 				return;
 			}
-			Thickness thickness;
+			String thickness;
 			if (n == length - 1)
 			{
-				thickness = Thickness.TIP;
+				thickness = "tip";
 			}
 			else if (n == 0)
 			{
-				thickness = Thickness.BASE;
+				thickness = "base";
 			}
 			else
 			{
-				thickness = Thickness.MIDDLE;
+				thickness = "middle";
 			}
-			IBlockState state = spike.getDefaultState()
-					.withProperty(BlockSulfurSpike.VERTICAL_DIRECTION, tipDir)
-					.withProperty(BlockSulfurSpike.THICKNESS, thickness);
+			// 使用属性名解析而不是直接引用 RetroFuture 的 BlockSulfurSpike 类，这样未安装 RetroFuture 时也不会加载失败。
+			IBlockState state = spike.getDefaultState();
+			state = withNamedProperty(state, spike, "vertical_direction", tipDir.getName());
+			state = withNamedProperty(state, spike, "thickness", thickness);
 			setState(world, x, y, z, state);
 		}
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static IBlockState withNamedProperty(IBlockState state, Block block, String name, String value)
+	{
+		try
+		{
+			IProperty<?> property = block.getBlockState().getProperty(name);
+			if (property == null)
+			{
+				return state;
+			}
+			Optional<?> parsed = ((IProperty) property).parseValue(value);
+			if (!parsed.isPresent())
+			{
+				parsed = ((IProperty) property).parseValue(value.toUpperCase());
+			}
+			if (parsed.isPresent())
+			{
+				return state.withProperty((IProperty) property, (Comparable) parsed.get());
+			}
+		}
+		catch (Throwable ignored)
+		{
+		}
+		return state;
 	}
 
 	private void placeVentColumn(World world, Random random, int wx, int wz, int minY, int maxY)
@@ -348,9 +381,9 @@ public class SulphuricCavePiece extends BasePiece
 				{
 					BlockPos wormPos = new BlockPos(pxx, y, pzz);
 					setState(world, pxx, y, pzz, ModBlocks.TUBE_WORM.getDefaultState().withProperty(UnderwaterWallPlantBlock.FACING, dir));
-					if (!com.canoestudio.retrofuturecore.waterlog.Waterlogging.hasWater(world, wormPos))
+					if (!mod.beethoven92.betterendforge.common.integration.WaterlogCompat.hasWater(world, wormPos))
 					{
-						com.canoestudio.retrofuturecore.waterlog.Waterlogging.setWater(world, wormPos, true, 2);
+						mod.beethoven92.betterendforge.common.integration.WaterlogCompat.setWater(world, wormPos, true, 2);
 					}
 				}
 			}

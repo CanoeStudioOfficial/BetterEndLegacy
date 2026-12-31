@@ -7,6 +7,8 @@ import mod.beethoven92.betterendforge.client.gui.GuiHandler;
 import mod.beethoven92.betterendforge.common.advancement.BetterEndTriggers;
 import mod.beethoven92.betterendforge.common.command.BetterEndCommand;
 import mod.beethoven92.betterendforge.common.init.*;
+import mod.beethoven92.betterendforge.common.integration.RetroCompat;
+import mod.beethoven92.betterendforge.common.integration.RetroFutureBridge;
 import mod.beethoven92.betterendforge.common.integration.vanilla.OreDictRegistry;
 import mod.beethoven92.betterendforge.common.teleporter.EndPortals;
 import mod.beethoven92.betterendforge.common.world.feature.BiomeNBTStructures;
@@ -88,9 +90,12 @@ public class BetterEnd {
 		ModTags.initTags();
 		ModEffects.registerBrewing();
 		OreDictRegistry.registerOres();
-		ModSmithing.registerTransforms();
-		RetroFutureArmorCompat.register();
-		RetroFutureRecipes.register();
+		if (RetroCompat.isLoaded())
+		{
+			RetroFutureBridge.registerSmithing();
+			RetroFutureBridge.registerArmorTrims();
+			RetroFutureBridge.registerRetroRecipes();
+		}
 		if(event.getSide()==Side.CLIENT) {
 			PhysicalClientSide.registerTileRenderers();
 			MusicRegister.INSTANCE.registerMusic();

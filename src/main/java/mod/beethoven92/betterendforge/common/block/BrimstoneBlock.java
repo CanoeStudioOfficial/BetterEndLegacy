@@ -1,10 +1,9 @@
 package mod.beethoven92.betterendforge.common.block;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
-
 import java.util.Random;
 
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
 import mod.beethoven92.betterendforge.common.util.BlockHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -31,7 +30,7 @@ public class BrimstoneBlock extends Block
 		boolean deactivate = true;
 		for (EnumFacing dir : EnumFacing.values())
 		{
-			if (Waterlogging.hasWater(worldIn, pos.offset(dir)))
+			if (WaterlogCompat.hasWater(worldIn, pos.offset(dir)))
 			{
 				deactivate = false;
 				break;
@@ -50,13 +49,13 @@ public class BrimstoneBlock extends Block
 				IBlockState sideState = worldIn.getBlockState(side);
 				if (sideState.getBlock() instanceof SulphurCrystalBlock)
 				{
-					if (sideState.getValue(SulphurCrystalBlock.AGE) < SulphurCrystalBlock.MAX_AGE && Waterlogging.hasWater(worldIn, side))
+					if (sideState.getValue(SulphurCrystalBlock.AGE) < SulphurCrystalBlock.MAX_AGE && WaterlogCompat.hasWater(worldIn, side))
 					{
 						int age = sideState.getValue(SulphurCrystalBlock.AGE) + 1;
 						IBlockState grown = sideState.withProperty(SulphurCrystalBlock.AGE, age);
-						if (Waterlogging.hasWater(worldIn, side))
+						if (WaterlogCompat.hasWater(worldIn, side))
 						{
-							Waterlogging.placeKeepingWater(worldIn, side, grown, 3);
+							WaterlogCompat.placeKeepingWater(worldIn, side, grown, 3);
 						}
 						else
 						{
@@ -64,7 +63,7 @@ public class BrimstoneBlock extends Block
 						}
 					}
 				}
-				else if (Waterlogging.hasWater(worldIn, side))
+				else if (WaterlogCompat.hasWater(worldIn, side))
 				{
 					SulphurCrystalBlock.placeNatural(worldIn, side, dir, 0, 3);
 				}

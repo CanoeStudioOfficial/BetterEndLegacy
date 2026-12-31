@@ -70,8 +70,11 @@ public class PhysicalClientSide
 		ClientRegistry.bindTileEntitySpecialRenderer(EChestTileEntity.class, new EndChestTileEntityRenderer());
 		ClientRegistry.bindTileEntitySpecialRenderer(EndSignTileEntity.class, new EndSignTESR());
 		ClientRegistry.bindTileEntitySpecialRenderer(EndFlowerPotTileEntity.class, new EndFlowerPotTESR());
-		ClientRegistry.bindTileEntitySpecialRenderer(EndHangingSignTileEntity.class, new EndHangingSignTESR());
-		ClientRegistry.bindTileEntitySpecialRenderer(EndShelfTileEntity.class, new com.canoestudio.retrofuturetrickytrials.shelf.client.RenderShelf());
+		if (mod.beethoven92.betterendforge.common.integration.RetroCompat.isLoaded())
+		{
+			ClientRegistry.bindTileEntitySpecialRenderer(EndHangingSignTileEntity.class, new EndHangingSignTESR());
+			mod.beethoven92.betterendforge.common.integration.RetroFutureBridge.registerShelfRenderer();
+		}
 	}
 	
 //	private void registerGUIs()

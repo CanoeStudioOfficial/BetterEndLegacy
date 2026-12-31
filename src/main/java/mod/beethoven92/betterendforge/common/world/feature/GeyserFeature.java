@@ -224,9 +224,9 @@ public class GeyserFeature extends WorldGenerator
 							if (rand.nextBoolean() && world.getBlockState(p). getBlock()== (Blocks.WATER))
 							{
 								BlockHelper.setWithoutUpdate(world, p, ModBlocks.TUBE_WORM.getDefaultState().withProperty(WallPlantBlock.FACING, dir));
-								if (!com.canoestudio.retrofuturecore.waterlog.Waterlogging.hasWater(world, p))
+								if (!mod.beethoven92.betterendforge.common.integration.WaterlogCompat.hasWater(world, p))
 								{
-									com.canoestudio.retrofuturecore.waterlog.Waterlogging.setWater(world, p, true, 2);
+									mod.beethoven92.betterendforge.common.integration.WaterlogCompat.setWater(world, p, true, 2);
 								}
 							}
 						}

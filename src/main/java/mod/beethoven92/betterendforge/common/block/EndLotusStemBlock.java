@@ -4,7 +4,7 @@ import java.util.Map;
 
 import com.google.common.collect.Maps;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 
 import mod.beethoven92.betterendforge.common.block.BlockProperties.TripleShape;
 import net.minecraft.block.Block;
@@ -30,7 +30,7 @@ import net.minecraftforge.common.IShearable;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class EndLotusStemBlock extends Block implements IShearable, Waterloggable
+public class EndLotusStemBlock extends Block implements IShearable, BeWaterloggable
 {
 	public static final PropertyDirection FACING = PropertyDirection.create("facing");
 	public static final PropertyBool LEAF = PropertyBool.create("leaf");

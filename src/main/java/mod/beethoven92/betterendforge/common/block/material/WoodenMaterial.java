@@ -5,11 +5,7 @@ import java.util.function.Supplier;
 
 import mod.beethoven92.betterendforge.common.block.ChairBlock;
 import mod.beethoven92.betterendforge.common.block.EndBarrelBlock;
-import mod.beethoven92.betterendforge.common.block.EndChiseledBookshelfBlock;
 import mod.beethoven92.betterendforge.common.block.EndComposterBlock;
-import mod.beethoven92.betterendforge.common.block.EndShelfBlock;
-import mod.beethoven92.betterendforge.common.block.HangingSignBlock;
-import mod.beethoven92.betterendforge.common.block.HangingWallSignBlock;
 import mod.beethoven92.betterendforge.common.block.SeatBlock;
 import mod.beethoven92.betterendforge.common.block.WoodButtonBlock;
 import mod.beethoven92.betterendforge.common.block.WoodWallBlock;
@@ -20,8 +16,9 @@ import mod.beethoven92.betterendforge.common.init.ModBlocks;
 import mod.beethoven92.betterendforge.common.init.ModCreativeTabs;
 import mod.beethoven92.betterendforge.common.init.ModItems;
 import mod.beethoven92.betterendforge.common.init.ModTags;
+import mod.beethoven92.betterendforge.common.integration.RetroCompat;
+import mod.beethoven92.betterendforge.common.integration.RetroFutureBridge;
 import mod.beethoven92.betterendforge.common.item.EndSignItem;
-import mod.beethoven92.betterendforge.common.item.HangingSignItem;
 import mod.beethoven92.betterendforge.common.tileentity.EChestTileEntity;
 import mod.beethoven92.betterendforge.common.tileentity.EndSignTileEntity;
 import mod.beethoven92.betterendforge.core.duck.BlockAccessor;
@@ -66,15 +63,16 @@ public class WoodenMaterial
 	public final Block sign_standing;
 	public final Block sign_wall;
 	public final Item sign;
-	public final Block hanging_sign;
-	public final Block hanging_wall_sign;
-	public final Item hanging_sign_item;
+	// 高版本内容（悬挂告示牌/书架/雕纹书架）：未安装 RetroFuture 时为 null 且不注册。
+	public Block hanging_sign;
+	public Block hanging_wall_sign;
+	public Item hanging_sign_item;
 //
 	public final Block chest;
 	public final Block barrel;
 	public final Block shelf;
-	public final Block shelf_block;
-	public final Block chiseled_bookshelf;
+	public Block shelf_block;
+	public Block chiseled_bookshelf;
 	public final Block chair;
 	public final Block taburet;
 	public final Block bar_stool;
@@ -178,13 +176,10 @@ public class WoodenMaterial
 				}.setHardness(2.0F)).invokeSetSoundType(SoundType.WOOD));
 		sign = new EndSignItem(sign_standing, sign_wall).setRegistryName(name + "_sign").setTranslationKey(name + "_sign").setCreativeTab(ModCreativeTabs.CREATIVE_TAB);
 		ModItems.ITEMS.add(sign);
-		hanging_sign = ModBlocks.registerBlock(name + "_hanging_sign",
-				() -> ((BlockAccessor)new HangingSignBlock().setHardness(1.0F)).invokeSetSoundType(SoundType.WOOD));
-		hanging_wall_sign = ModBlocks.registerBlock(name + "_hanging_wall_sign",
-				() -> ((BlockAccessor)new HangingWallSignBlock().setHardness(1.0F)).invokeSetSoundType(SoundType.WOOD));
-		hanging_sign_item = new HangingSignItem((HangingSignBlock) hanging_sign, (HangingWallSignBlock) hanging_wall_sign)
-				.setRegistryName(name + "_hanging_sign").setCreativeTab(ModCreativeTabs.CREATIVE_TAB);
-		ModItems.ITEMS.add(hanging_sign_item);
+		if (RetroCompat.isLoaded())
+		{
+			RetroFutureBridge.registerWoodContent(this);
+		}
 		barrel = ((BlockAccessor)registerBlockWithBurnItem(name + "_barrel",
 				() -> new EndBarrelBlock(materialPlanksNotSolid), 300).setHardness(2.0F)).invokeSetSoundType(SoundType.WOOD);
 		net.minecraft.init.Blocks.FIRE.setFireInfo(barrel, 5, 20);
@@ -195,10 +190,6 @@ public class WoodenMaterial
 						return 1;
 					}
 				}, 300).setHardness(2.0F)).invokeSetSoundType(SoundType.WOOD);
-		shelf_block = registerBlockWithBurnItem(name + "_shelf", () -> new EndShelfBlock(), 300);
-		chiseled_bookshelf = registerBlockWithBurnItem(name + "_chiseled_bookshelf", () -> new EndChiseledBookshelfBlock(), 300);
-		net.minecraft.init.Blocks.FIRE.setFireInfo(shelf_block, 30, 20);
-		net.minecraft.init.Blocks.FIRE.setFireInfo(chiseled_bookshelf, 30, 20);
 		chair = ModBlocks.registerBlockWithDefaultItem(name + "_chair",
 				() -> ((BlockAccessor)new ChairBlock().setHardness(2.0F).setResistance(2.0F)).invokeSetSoundType(SoundType.WOOD));
 		taburet = ModBlocks.registerBlockWithDefaultItem(name + "_taburet",

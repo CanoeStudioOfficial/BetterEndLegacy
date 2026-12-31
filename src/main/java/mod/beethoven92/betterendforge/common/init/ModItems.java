@@ -3,9 +3,8 @@ package mod.beethoven92.betterendforge.common.init;
 import java.util.ArrayList;
 import java.util.function.Supplier;
 
-import com.canoestudio.retrofuturetrickytrials.spear.SpearTier;
-
 import mod.beethoven92.betterendforge.BetterEnd;
+import mod.beethoven92.betterendforge.common.integration.RetroFutureBridge;
 import mod.beethoven92.betterendforge.common.block.material.ColoredMaterial;
 import mod.beethoven92.betterendforge.common.block.material.StoneMaterial;
 import mod.beethoven92.betterendforge.common.entity.CubozoaEntity;
@@ -104,19 +103,20 @@ public class ModItems
 	public static final Item GOLDEN_HAMMER = registerItem("golden_hammer", () -> new HammerItem(Item.ToolMaterial.GOLD, 4.5F, -3.4F, 0.3D).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
 	public static final Item DIAMOND_HAMMER = registerItem("diamond_hammer", () -> new HammerItem(Item.ToolMaterial.DIAMOND, 5.5F, -3.1F, 0.2D).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
 	public static final Item NETHERITE_HAMMER = registerItem("netherite_hammer", () -> new HammerItem(ModItemTier.NETHERITE, 5.0F, -3.0F, 0.2D).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public static final Item THALLASIUM_SPEAR = registerItem("thallasium_spear", () -> new SpearItem(SpearTier.IRON, () -> ModItems.THALLASIUM_FORGED_PLATE, ModItemTier.THALLASIUM.getMaxUses(), ModItemTier.THALLASIUM.getEnchantability()).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public static final Item TERMINITE_SPEAR = registerItem("terminite_spear", () -> new SpearItem(SpearTier.DIAMOND, () -> ModItems.TERMINITE_FORGED_PLATE, ModItemTier.TERMINITE.getMaxUses(), ModItemTier.TERMINITE.getEnchantability()).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public static final Item AETERNIUM_SPEAR = registerItem("aeternium_spear", () -> new SpearItem(SpearTier.NETHERITE, () -> ModItems.AETERNIUM_FORGED_PLATE, ModItemTier.AETERNIUM.getMaxUses(), ModItemTier.AETERNIUM.getEnchantability()).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
+	// 高版本/RetroFuture 内容，未安装 RetroFuture 时保持 null 且不注册。
+	public static Item THALLASIUM_SPEAR;
+	public static Item TERMINITE_SPEAR;
+	public static Item AETERNIUM_SPEAR;
 	
 	// SMITHING TEMPLATES
-	public final static Item LEATHER_HANDLE_ATTACHMENT_SMITHING_TEMPLATE = registerItem("leather_handle_attachment_smithing_template", () -> new SmithingTemplateItem("leather_handle_attachment").setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item TOOL_ASSEMBLY_SMITHING_TEMPLATE = registerItem("tool_assembly_smithing_template", () -> new SmithingTemplateItem("tool_assembly").setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item HANDLE_ATTACHMENT_SMITHING_TEMPLATE = registerItem("handle_attachment_smithing_template", () -> new SmithingTemplateItem("handle_attachment").setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item PLATE_UPGRADE_SMITHING_TEMPLATE = registerItem("plate_upgrade_smithing_template", () -> new SmithingTemplateItem("plate_upgrade").setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item THALLASIUM_UPGRADE_SMITHING_TEMPLATE = registerItem("thallasium_upgrade_smithing_template", () -> new SmithingTemplateItem("thallasium_upgrade").setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item TERMINITE_UPGRADE_SMITHING_TEMPLATE = registerItem("terminite_upgrade_smithing_template", () -> new SmithingTemplateItem("terminite_upgrade").setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item AETERNIUM_UPGRADE_SMITHING_TEMPLATE = registerItem("aeternium_upgrade_smithing_template", () -> new SmithingTemplateItem("aeternium_upgrade").setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item NETHERITE_UPGRADE_SMITHING_TEMPLATE = registerItem("netherite_upgrade_smithing_template", () -> new SmithingTemplateItem("netherite_upgrade").setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
+	public static Item LEATHER_HANDLE_ATTACHMENT_SMITHING_TEMPLATE;
+	public static Item TOOL_ASSEMBLY_SMITHING_TEMPLATE;
+	public static Item HANDLE_ATTACHMENT_SMITHING_TEMPLATE;
+	public static Item PLATE_UPGRADE_SMITHING_TEMPLATE;
+	public static Item THALLASIUM_UPGRADE_SMITHING_TEMPLATE;
+	public static Item TERMINITE_UPGRADE_SMITHING_TEMPLATE;
+	public static Item AETERNIUM_UPGRADE_SMITHING_TEMPLATE;
+	public static Item NETHERITE_UPGRADE_SMITHING_TEMPLATE;
 	
 	// TOOLPARTS
 	public final static Item AETERNIUM_SHOVEL_HEAD = registerItem("aeternium_shovel_head", () -> new Item().setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
@@ -126,9 +126,9 @@ public class ModItems
 	public final static Item AETERNIUM_HAMMER_HEAD = registerItem("aeternium_hammer_head", () -> new Item().setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
 	public final static Item AETERNIUM_SWORD_BLADE = registerItem("aeternium_sword_blade", () -> new Item().setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
 	public final static Item AETERNIUM_SWORD_HANDLE = registerItem("aeternium_sword_handle", () -> new Item().setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item AETERNIUM_SPEAR_TIP = registerItem("aeternium_spear_tip", () -> new Item().setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item THALLASIUM_SPEAR_TIP = registerItem("thallasium_spear_tip", () -> new Item().setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
-	public final static Item TERMINITE_SPEAR_TIP = registerItem("terminite_spear_tip", () -> new Item().setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
+	public static Item AETERNIUM_SPEAR_TIP;
+	public static Item THALLASIUM_SPEAR_TIP;
+	public static Item TERMINITE_SPEAR_TIP;
 
 	// FOOD ITEMS
     public final static Item SHADOW_BERRY_RAW = registerItem("shadow_berry_raw", () -> new ItemFood(4, 0.5f, false).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
@@ -332,5 +332,9 @@ public class ModItems
 				ModelLoader.setCustomModelResourceLocation(item, 0, loc);
 			}
 		}
+	}
+
+	static {
+		RetroFutureBridge.registerRetroItems();
 	}
 }

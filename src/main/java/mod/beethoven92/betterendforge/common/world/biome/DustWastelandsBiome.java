@@ -17,6 +17,7 @@ public class DustWastelandsBiome extends BetterEndBiome
                 setWaterColor(192, 180, 131).
                 setWaterFogColor(192, 180, 131).
                 setCaves(false).
+				setTerrainHeight(1.5F).
 				setMusic(BetterEndMusicNames.MUSIC_OPENSPACE).
 				setAmbientSound(ModSoundEvents.AMBIENT_DUST_WASTELANDS).
 				setSurface(ModBlocks.ENDSTONE_DUST).

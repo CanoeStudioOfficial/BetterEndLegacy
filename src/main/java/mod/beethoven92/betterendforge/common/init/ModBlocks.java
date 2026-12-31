@@ -1252,12 +1252,16 @@ public class ModBlocks {
             () -> ((BlockAccessor)new SeatBlock(SeatBlock.TABURET_SHAPE, 6.0D / 16.0D).setHardness(2.0F).setResistance(2.0F)).invokeSetSoundType(SoundType.WOOD));
     public static final Block LUCERNIA_JELLYSHROOM_BAR_STOOL = registerBlockWithDefaultItem("lucernia_jellyshroom_bar_stool",
             () -> ((BlockAccessor)new SeatBlock(SeatBlock.BAR_STOOL_SHAPE, 12.0D / 16.0D).setHardness(2.0F).setResistance(2.0F)).invokeSetSoundType(SoundType.WOOD));
-    public static final Block LUCERNIA_JELLYSHROOM_HANGING_SIGN = registerBlock("lucernia_jellyshroom_hanging_sign",
-            () -> ((BlockAccessor)new HangingSignBlock().setHardness(1.0F)).invokeSetSoundType(SoundType.WOOD));
-    public static final Block LUCERNIA_JELLYSHROOM_HANGING_WALL_SIGN = registerBlock("lucernia_jellyshroom_hanging_wall_sign",
-            () -> ((BlockAccessor)new HangingWallSignBlock().setHardness(1.0F)).invokeSetSoundType(SoundType.WOOD));
-    public static final Item LUCERNIA_JELLYSHROOM_HANGING_SIGN_ITEM = ModItems.registerItem("lucernia_jellyshroom_hanging_sign",
-            () -> new HangingSignItem((HangingSignBlock) LUCERNIA_JELLYSHROOM_HANGING_SIGN, (HangingWallSignBlock) LUCERNIA_JELLYSHROOM_HANGING_WALL_SIGN).setCreativeTab(ModCreativeTabs.CREATIVE_TAB));
+    // 高版本（1.20）悬挂告示牌：仅安装 RetroFuture 时注册。
+    public static final Block LUCERNIA_JELLYSHROOM_HANGING_SIGN = mod.beethoven92.betterendforge.common.integration.RetroCompat.isLoaded()
+            ? registerBlock("lucernia_jellyshroom_hanging_sign",
+            () -> ((BlockAccessor)new HangingSignBlock().setHardness(1.0F)).invokeSetSoundType(SoundType.WOOD)) : null;
+    public static final Block LUCERNIA_JELLYSHROOM_HANGING_WALL_SIGN = mod.beethoven92.betterendforge.common.integration.RetroCompat.isLoaded()
+            ? registerBlock("lucernia_jellyshroom_hanging_wall_sign",
+            () -> ((BlockAccessor)new HangingWallSignBlock().setHardness(1.0F)).invokeSetSoundType(SoundType.WOOD)) : null;
+    public static final Item LUCERNIA_JELLYSHROOM_HANGING_SIGN_ITEM = mod.beethoven92.betterendforge.common.integration.RetroCompat.isLoaded()
+            ? ModItems.registerItem("lucernia_jellyshroom_hanging_sign",
+            () -> new HangingSignItem((HangingSignBlock) LUCERNIA_JELLYSHROOM_HANGING_SIGN, (HangingWallSignBlock) LUCERNIA_JELLYSHROOM_HANGING_WALL_SIGN).setCreativeTab(ModCreativeTabs.CREATIVE_TAB)) : null;
 
     public static final Block LUCERNIA_SAPLING = registerBlockWithDefaultItem("lucernia_sapling", () -> new LucerniaSaplingBlock(Material.PLANTS).setHardness(0).setResistance(0).setTickRandomly(true));
 

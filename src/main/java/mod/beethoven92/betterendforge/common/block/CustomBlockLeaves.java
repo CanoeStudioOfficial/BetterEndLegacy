@@ -21,9 +21,12 @@ import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.Random;
 
-public class CustomBlockLeaves extends BlockLeaves implements com.canoestudio.retrofuturecore.waterlog.Waterloggable {
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 
-    @Override
+public class CustomBlockLeaves extends BlockLeaves implements BeWaterloggable {
+
+    // RetroFuture 的 Waterloggable 接口会由核心转换器在检测到 RetroFuture 时动态注入，
+    // 该方法会覆盖其 default waterFlowsThrough。
     public Boolean waterFlowsThrough(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         // 26.3 树叶为完整方块，含水不会从任意面流出
         return Boolean.FALSE;

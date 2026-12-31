@@ -13,6 +13,8 @@ public class GeneratorOptions {
 	private static int biomeSizeLand = 256;
 	private static int biomeSizeVoid = 256;
 	private static int biomeSizeCaves = 32;
+	private static int caveBiomesTopY = 48;
+	private static int caveBiomesTopJitter = 8;
 	private static boolean hasPortal = true;
 	private static boolean hasPillars = true;
 	private static boolean hasDragonFights = true;
@@ -41,6 +43,8 @@ public class GeneratorOptions {
 		biomeSizeLand = Configs.GENERATOR_CONFIG.getInt("biomeMap", "biomeSizeLand", 256);
 		biomeSizeVoid = Configs.GENERATOR_CONFIG.getInt("biomeMap", "biomeSizeVoid", 256);
 		biomeSizeCaves = Configs.GENERATOR_CONFIG.getInt("biomeMap", "biomeSizeCaves", 32);
+		caveBiomesTopY = Configs.GENERATOR_CONFIG.getInt("customGenerator", "caveBiomesTopY", 48);
+		caveBiomesTopJitter = Configs.GENERATOR_CONFIG.getInt("customGenerator", "caveBiomesTopJitter", 8);
 		hasPortal = Configs.GENERATOR_CONFIG.getBoolean("portal", "hasPortal", true);
 		hasPillars = Configs.GENERATOR_CONFIG.getBoolean("spikes", "hasPillars", true);
 		hasDragonFights = Configs.GENERATOR_CONFIG.getBooleanRoot("hasDragonFights", true);
@@ -62,8 +66,8 @@ public class GeneratorOptions {
 			Configs.GENERATOR_CONFIG,
 			300,
 			200,
-			70,
-			10,
+			70f / 128f,
+			10f / 128f,
 			false
 		);
 		mediumOptions = new LayerOptions(
@@ -71,8 +75,8 @@ public class GeneratorOptions {
 			Configs.GENERATOR_CONFIG,
 			150,
 			100,
-			70,
-			20,
+			70f / 128f,
+			20f / 128f,
 			true
 		);
 		smallOptions = new LayerOptions(
@@ -80,8 +84,8 @@ public class GeneratorOptions {
 			Configs.GENERATOR_CONFIG,
 			60,
 			50,
-			70,
-			30,
+			70f / 128f,
+			30f / 128f,
 			false
 		);
 		changeSpawn = Configs.GENERATOR_CONFIG.getBoolean("spawn", "changeSpawn", false);
@@ -108,6 +112,14 @@ public class GeneratorOptions {
 
 	public static int getBiomeSizeCaves() {
 		return MathHelper.clamp(biomeSizeCaves, 1, 8192);
+	}
+
+	public static int getCaveBiomesTopY() {
+		return caveBiomesTopY;
+	}
+
+	public static int getCaveBiomesTopJitter() {
+		return caveBiomesTopJitter;
 	}
 
 	public static boolean hasPortal() {

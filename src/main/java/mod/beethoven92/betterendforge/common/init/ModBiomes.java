@@ -17,6 +17,8 @@ import net.minecraft.init.Biomes;
 import net.minecraft.init.Blocks;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
@@ -82,7 +84,12 @@ public class ModBiomes
 	public static void register() {}
 
 	public static void onWorldLoad(IForgeRegistry<Biome> registry) {
+		biomeRegistry = registry;
+		LAND_BIOMES.getBiomes().forEach(biome -> biome.updateActualBiomes(registry));
+		VOID_BIOMES.getBiomes().forEach(biome -> biome.updateActualBiomes(registry));
 		CAVE_BIOMES.getBiomes().forEach(biome -> biome.updateActualBiomes(registry));
+		LAND_BIOMES.rebuild();
+		VOID_BIOMES.rebuild();
 		CAVE_BIOMES.rebuild();
 	}
 	
@@ -277,6 +284,27 @@ public class ModBiomes
 	public static BetterEndBiome getFromBiome(Biome biome) 
 	{
 		return ID_MAP.getOrDefault(biomeRegistry.getKey(biome), END_VOID);
+	}
+
+	/** 读取包含 RetroFuture 模拟 3D 洞穴群系在内的真实群系。 */
+	public static Biome getBiomeAt(World world, BlockPos pos)
+	{
+		return mod.beethoven92.betterendforge.common.integration.UndergroundBiomesCompat.biomeAt(world, pos);
+	}
+
+	public static BetterEndBiome getFromBiomeAt(World world, BlockPos pos)
+	{
+		return getFromBiome(getBiomeAt(world, pos));
+	}
+
+	public static BetterEndCaveBiome getCaveBiomeAt(World world, BlockPos pos, Random fallbackRandom)
+	{
+		BetterEndBiome biome = getFromBiomeAt(world, pos);
+		if (biome instanceof BetterEndCaveBiome)
+		{
+			return (BetterEndCaveBiome) biome;
+		}
+		return getCaveBiome(fallbackRandom);
 	}
 	
 	public static ResourceLocation getBiomeID(Biome biome) 

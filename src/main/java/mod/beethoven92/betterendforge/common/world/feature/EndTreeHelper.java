@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -83,7 +83,7 @@ public final class EndTreeHelper
 
 	public static void waterlogSubmerged(World world, BlockPos origin, int radiusXZ)
 	{
-		if (world.isRemote || !Waterlogging.isAvailable())
+		if (world.isRemote || !WaterlogCompat.isAvailable())
 		{
 			return;
 		}
@@ -161,8 +161,8 @@ public final class EndTreeHelper
 				IBlockState state = world.getBlockState(n);
 				boolean genuineWater = isLakeWater(state);
 				// 直接询问 RetroFutureCore 该方块能否含水、当前是否已含水
-				boolean floodable = !genuineWater && Waterlogging.canHoldWater(state, world, n)
-						&& !Waterlogging.hasWater(world, n);
+				boolean floodable = !genuineWater && WaterlogCompat.canHoldWater(state, world, n)
+						&& !WaterlogCompat.hasWater(world, n);
 				if (!genuineWater && !floodable)
 				{
 					continue;
@@ -170,7 +170,7 @@ public final class EndTreeHelper
 				visited.add(key);
 				if (floodable)
 				{
-					Waterlogging.setWater(world, n, true, 2);
+					WaterlogCompat.setWater(world, n, true, 2);
 				}
 				queue.add(n);
 			}

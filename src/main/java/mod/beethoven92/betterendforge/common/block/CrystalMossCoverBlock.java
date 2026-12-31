@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
 import net.minecraft.block.Block;
@@ -44,7 +44,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  *   <li>含水直接走 RetroFutureCore 的 {@link Waterloggable}/{@link Waterlogging}，不需要额外的方块状态。</li>
  * </ul>
  */
-public class CrystalMossCoverBlock extends Block implements IGrowable, Waterloggable
+public class CrystalMossCoverBlock extends Block implements IGrowable, BeWaterloggable
 {
 	public static final PropertyBool NORTH = PropertyBool.create("north");
 	public static final PropertyBool SOUTH = PropertyBool.create("south");
@@ -321,7 +321,7 @@ public class CrystalMossCoverBlock extends Block implements IGrowable, Waterlogg
 			if (!missing.isEmpty())
 			{
 				EnumFacing face = missing.get(rand.nextInt(missing.size()));
-				Waterlogging.placeKeepingWater(world, pos, of(selfMask | (1 << face.getIndex())), 3);
+				WaterlogCompat.placeKeepingWater(world, pos, of(selfMask | (1 << face.getIndex())), 3);
 				return true;
 			}
 		}
@@ -339,7 +339,7 @@ public class CrystalMossCoverBlock extends Block implements IGrowable, Waterlogg
 			if (!missing.isEmpty())
 			{
 				EnumFacing face = missing.get(rand.nextInt(missing.size()));
-				Waterlogging.placeKeepingWater(world, target, of(targetMask | (1 << face.getIndex())), 3);
+				WaterlogCompat.placeKeepingWater(world, target, of(targetMask | (1 << face.getIndex())), 3);
 				return true;
 			}
 			return false;
@@ -354,7 +354,7 @@ public class CrystalMossCoverBlock extends Block implements IGrowable, Waterlogg
 			return false;
 		}
 		EnumFacing face = faces.get(rand.nextInt(faces.size()));
-		Waterlogging.placeKeepingWater(world, target, of(1 << face.getIndex()), 3);
+		WaterlogCompat.placeKeepingWater(world, target, of(1 << face.getIndex()), 3);
 		return true;
 	}
 

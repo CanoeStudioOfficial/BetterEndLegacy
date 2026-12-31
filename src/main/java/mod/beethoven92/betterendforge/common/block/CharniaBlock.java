@@ -1,7 +1,7 @@
 package mod.beethoven92.betterendforge.common.block;
 
 import mod.beethoven92.betterendforge.common.block.template.UnderwaterPlantBlock;
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -34,7 +34,7 @@ public class CharniaBlock extends UnderwaterPlantBlock {
 	@Override
 	public boolean canBlockStay(World worldIn, BlockPos pos, IBlockState state) {
 		return this.isTerrain(worldIn.getBlockState(pos.down()))
-				&& Waterlogging.hasWater(worldIn, pos);
+				&& WaterlogCompat.hasWater(worldIn, pos);
 	}
 
 	@Override

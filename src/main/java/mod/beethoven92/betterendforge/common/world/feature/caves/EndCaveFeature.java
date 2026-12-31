@@ -61,7 +61,7 @@ public abstract class EndCaveFeature extends WorldGenerator
 			return false;
 		}
 
-		BetterEndCaveBiome biome = ModBiomes.getCaveBiome(rand);
+		BetterEndCaveBiome biome = ModBiomes.getCaveBiomeAt(world, center, rand);
 		Set<BlockPos> caveBlocks = generateCaveBlocks(world, center, radius, rand);
 		if (!caveBlocks.isEmpty())
 		{
@@ -215,11 +215,23 @@ public abstract class EndCaveFeature extends WorldGenerator
 	
 	public void setBiome(World world, BlockPos pos, BetterEndCaveBiome biome)
 	{
-//		IBiomeArray array = (IBiomeArray) world.getChunk(pos).getBiomeArray().getBiomes();
-//		if (array != null)
-//		{
-//			array.setBiome(biome.getActualBiome(), pos);
-//		} TODO BIOMES
+		if (world.isRemote || biome == null)
+		{
+			return;
+		}
+		// 现代生成器已在区块生成时由 EndCaveBiomeDecider 一次性写入整列洞穴群系区间，
+		// 这里不再逐方块调用 UndergroundBiomes.set（否则会把区间拆碎并造成大量同步/整理开销）。
+		if (GeneratorOptions.useNewGenerator())
+		{
+			return;
+		}
+		Biome actual = biome.getActualBiome() != null ? biome.getActualBiome() : biome.getBiome();
+		if (actual == null)
+		{
+			return;
+		}
+		mod.beethoven92.betterendforge.common.integration.UndergroundBiomesCompat.set(
+				world, pos.getX(), pos.getZ(), pos.getY(), pos.getY() + 1, actual);
 	}
 	
 	private BlockPos findPos(World world, BlockPos pos, int radius, Random random)
@@ -310,6 +322,14 @@ public abstract class EndCaveFeature extends WorldGenerator
 
 	protected boolean biomeMissingCaves(World world, BlockPos pos)
 	{
+		if (GeneratorOptions.useNewGenerator()
+				&& mod.beethoven92.betterendforge.common.world.generator.TerrainGenerator.isInitialized()
+				&& mod.beethoven92.betterendforge.common.integration.UndergroundBiomesCompat.isAvailable()
+				&& mod.beethoven92.betterendforge.common.integration.UndergroundBiomesCompat.at(world, new BlockPos(pos.getX(), 16, pos.getZ())) == null)
+		{
+			// 现代实现中洞穴雕刻只发生在洞穴群系带内（对应 26.3 把 carver 绑定到 EndCaveBiome）。
+			return true;
+		}
 		for (int x = -2; x < 3; x++) 
 		{
 			for (int z = -2; z < 3; z++)

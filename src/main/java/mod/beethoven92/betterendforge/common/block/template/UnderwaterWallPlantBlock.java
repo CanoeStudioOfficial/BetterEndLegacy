@@ -1,7 +1,7 @@
 package mod.beethoven92.betterendforge.common.block.template;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -14,7 +14,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class UnderwaterWallPlantBlock extends WallPlantBlock implements Waterloggable
+public class UnderwaterWallPlantBlock extends WallPlantBlock implements BeWaterloggable
 {
 	private static final ThreadLocal<Boolean> PLACING_IN_WATER = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -36,23 +36,23 @@ public class UnderwaterWallPlantBlock extends WallPlantBlock implements Waterlog
 		if (Boolean.TRUE.equals(PLACING_IN_WATER.get()))
 		{
 			PLACING_IN_WATER.set(false);
-			if (!worldIn.isRemote && !Waterlogging.hasWater(worldIn, pos))
+			if (!worldIn.isRemote && !WaterlogCompat.hasWater(worldIn, pos))
 			{
 				// 放进流动/下落水时补回含水，避免放置时消耗水并随后因 hasWater 校验被移除
-				Waterlogging.setWater(worldIn, pos, true, 2);
+				WaterlogCompat.setWater(worldIn, pos, true, 2);
 			}
 		}
 	}
 
 	public boolean isValidPosition(IBlockState state, World worldIn, BlockPos pos)
 	{
-		return Waterlogging.hasWater(worldIn, pos) && super.isValidPosition(state, worldIn, pos);
+		return WaterlogCompat.hasWater(worldIn, pos) && super.isValidPosition(state, worldIn, pos);
 	}
 
 	@Override
 	public boolean canPlaceBlockAt(World worldIn, BlockPos pos)
 	{
-		return Waterlogging.hasWater(worldIn, pos) && super.canPlaceBlockAt(worldIn, pos);
+		return WaterlogCompat.hasWater(worldIn, pos) && super.canPlaceBlockAt(worldIn, pos);
 	}
 
 	@Override

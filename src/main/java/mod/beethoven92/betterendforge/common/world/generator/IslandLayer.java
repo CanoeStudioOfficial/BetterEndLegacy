@@ -9,18 +9,25 @@ import com.google.common.collect.Maps;
 
 import mod.beethoven92.betterendforge.common.util.ModMathHelper;
 import mod.beethoven92.betterendforge.common.util.sdf.SDF;
-import mod.beethoven92.betterendforge.common.util.sdf.operator.SDFFlatWave;
 import mod.beethoven92.betterendforge.common.util.sdf.operator.SDFScale;
 import mod.beethoven92.betterendforge.common.util.sdf.operator.SDFSmoothUnion;
 import mod.beethoven92.betterendforge.common.util.sdf.operator.SDFTranslate;
 import mod.beethoven92.betterendforge.common.util.sdf.primitive.SDFCappedCone;
 import mod.beethoven92.betterendforge.common.util.sdf.primitive.SDFRadialNoiseMap;
-import mod.beethoven92.betterendforge.config.CommonConfig;
 import net.minecraft.util.math.BlockPos;
 
+/**
+ * 26.3 版 {@code org.betterx.betterend.world.generator.IslandLayer} 的 1.12.2 移植。
+ * <p>
+ * 与旧实现的主要差异：
+ * <ul>
+ *   <li>岛屿高度使用 0..1 的比例乘以 {@code maxHeight}（现代噪声高度），不再写死绝对 Y；</li>
+ *   <li>使用 {@link LayerOptions#coverage} 判断岛屿是否生成；</li>
+ *   <li>每次计算使用按坐标派生的局部 {@link Random}，避免多线程生成时共享静态随机源导致结果错乱。</li>
+ * </ul>
+ */
 public class IslandLayer
 {
-	private static final Random RANDOM = new Random();
 	private final SDFRadialNoiseMap noise;
 	private final SDF island;
 
@@ -32,11 +39,11 @@ public class IslandLayer
 	private int lastZ = Integer.MIN_VALUE;
 	private final LayerOptions options;
 
-	public IslandLayer(int seed, LayerOptions options) {
+	public IslandLayer(int seed, LayerOptions options)
+	{
 		this.density = new OpenSimplexNoise(seed);
 		this.options = options;
 		this.seed = seed;
-
 
 		SDF cone1 = makeCone(0, 0.4F, 0.2F, -0.3F);
 		SDF cone2 = makeCone(0.4F, 0.5F, 0.1F, -0.1F);
@@ -51,15 +58,21 @@ public class IslandLayer
 				.setSource(coneTop);
 		island = new SDFSmoothUnion().setRadius(0.01F).setSourceA(noise).setSourceB(coneBottom);
 	}
-	
-	private int getSeed(int x, int z) 
+
+	private int getSeed(int x, int z)
 	{
 		int h = seed + x * 374761393 + z * 668265263;
 		h = (h ^ (h >> 13)) * 1274126177;
 		return h ^ (h >> 16);
 	}
-	
-	public void updatePositions(double x, double z) {
+
+	public void updatePositions(double x, double z)
+	{
+		updatePositions(x, z, TerrainGenerator.NOISE_HEIGHT);
+	}
+
+	public void updatePositions(double x, double z, int maxHeight)
+	{
 		int ix = ModMathHelper.floor(x / options.distance);
 		int iz = ModMathHelper.floor(z / options.distance);
 		if (lastX != ix || lastZ != iz)
@@ -77,69 +90,74 @@ public class IslandLayer
 					long pz2 = pz;
 					if (GeneratorOptions.noRingVoid() || px2 * px2 + pz2 * pz2 > options.centerDist)
 					{
-						RANDOM.setSeed(getSeed(px, pz));
-						double posX = (px + RANDOM.nextFloat()) * options.distance;
-						double posY = ModMathHelper.randRange(options.minY, options.maxY, RANDOM);
-						double posZ = (pz + RANDOM.nextFloat()) * options.distance;
-						if (density.eval(posX * 0.01, posZ * 0.01) > 0) {
+						Random random = new Random(getSeed(px, pz));
+						double posX = (px + random.nextFloat()) * options.distance;
+						double posY = ModMathHelper.randRange(options.minY, options.maxY, random) * maxHeight;
+						double posZ = (pz + random.nextFloat()) * options.distance;
+						if (density.eval(posX * 0.01, posZ * 0.01) > options.coverage)
+						{
 							positions.add(new BlockPos(posX, posY, posZ));
 						}
 					}
 				}
 			}
 
-			if (GeneratorOptions.hasCentralIsland() && Math.abs(ix) < GeneratorOptions.getIslandDistChunk() && Math.abs(iz) < GeneratorOptions
-					.getIslandDistChunk()) {
+			if (GeneratorOptions.hasCentralIsland()
+					&& Math.abs(ix) < GeneratorOptions.getIslandDistChunk()
+					&& Math.abs(iz) < GeneratorOptions.getIslandDistChunk())
+			{
 				int count = positions.size();
-				for (int n = 0; n < count; n++) {
+				for (int n = 0; n < count; n++)
+				{
 					BlockPos pos = positions.get(n);
 					long d = (long) pos.getX() * (long) pos.getX() + (long) pos.getZ() * (long) pos.getZ();
-					if (d < GeneratorOptions.getIslandDistBlock()) {
+					if (d < GeneratorOptions.getIslandDistBlock())
+					{
 						positions.remove(n);
 						count--;
 						n--;
 					}
 				}
-				if (options.hasCentralIsland) {
+				if (options.hasCentralIsland)
+				{
 					positions.add(new BlockPos(0, 64, 0));
 				}
 			}
-
 		}
 	}
-	
-	private SDF getIsland(BlockPos pos) 
+
+	private SDF getIsland(BlockPos pos)
 	{
 		SDF island = islands.get(pos);
-		if (island == null) 
+		if (island == null)
 		{
-			if (pos.getX() == 0 && pos.getZ() == 0) 
+			if (pos.getX() == 0 && pos.getZ() == 0)
 			{
 				island = new SDFScale().setScale(1.3F).setSource(this.island);
 			}
-			else 
+			else
 			{
-				RANDOM.setSeed(getSeed(pos.getX(), pos.getZ()));
-				island = new SDFScale().setScale(RANDOM.nextFloat() + 0.5F).setSource(this.island);
+				Random random = new Random(getSeed(pos.getX(), pos.getZ()));
+				island = new SDFScale().setScale(random.nextFloat() + 0.5F).setSource(this.island);
 			}
 			islands.put(pos, island);
 		}
 		noise.setOffset(pos.getX(), pos.getZ());
 		return island;
 	}
-	
-	private float getRelativeDistance(SDF sdf, BlockPos center, double px, double py, double pz) 
+
+	private float getRelativeDistance(SDF sdf, BlockPos center, double px, double py, double pz)
 	{
 		float x = (float) (px - center.getX()) / options.scale;
 		float y = (float) (py - center.getY()) / options.scale;
 		float z = (float) (pz - center.getZ()) / options.scale;
 		return sdf.getDistance(x, y, z);
 	}
-	
-	private float calculateSDF(double x, double y, double z) 
+
+	private float calculateSDF(double x, double y, double z)
 	{
 		float distance = 10;
-		for (BlockPos pos: positions) 
+		for (BlockPos pos : positions)
 		{
 			SDF island = getIsland(pos);
 			float dist = getRelativeDistance(island, pos, x, y, z);
@@ -148,25 +166,27 @@ public class IslandLayer
 		return distance;
 	}
 
-	public float getDensity(double x, double y, double z) {
+	public float getDensity(double x, double y, double z)
+	{
 		return -calculateSDF(x, y, z);
 	}
 
-	public float getDensity(double x, double y, double z, float height) {
+	public float getDensity(double x, double y, double z, float height)
+	{
 		noise.setIntensity(height);
 		noise.setRadius(0.5F / (1 + height));
 		return -calculateSDF(x, y, z);
 	}
-	
-	public void clearCache() 
+
+	public void clearCache()
 	{
-		if (islands.size() > 128) 
+		if (islands.size() > 128)
 		{
 			islands.clear();
 		}
 	}
-	
-	private static SDF makeCone(float radiusBottom, float radiusTop, float height, float minY) 
+
+	private static SDF makeCone(float radiusBottom, float radiusTop, float height, float minY)
 	{
 		float hh = height * 0.5F;
 		SDF sdf = new SDFCappedCone().setHeight(hh).setRadius1(radiusBottom).setRadius2(radiusTop);

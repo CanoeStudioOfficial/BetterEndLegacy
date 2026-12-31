@@ -1,8 +1,12 @@
 package mod.beethoven92.betterendforge.core.asm;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -14,10 +18,12 @@ import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 
 import net.minecraft.launchwrapper.IClassTransformer;
+import net.minecraft.launchwrapper.Launch;
 
 /**
  * 纯 ASM 版补丁，替代原先的 21 个 Mixin 类。
@@ -43,6 +49,82 @@ public class BetterEndTransformer implements IClassTransformer {
         void edit(ClassNode cn);
     }
 
+    private static final String BE_WATERLOGGABLE = "mod/beethoven92/betterendforge/core/waterlog/BeWaterloggable";
+    private static final String RF_WATERLOGGABLE = "com/canoestudio/retrofuturecore/waterlog/Waterloggable";
+    private static final String RF_FLUIDLOGGED_BRIDGE = "com/canoestudio/retrofuturecore/waterlog/fluidlogged/FluidloggedWaterloggable";
+    private static final byte[] BE_WATERLOGGABLE_BYTES = BE_WATERLOGGABLE.getBytes(StandardCharsets.UTF_8);
+    private static Boolean rfWaterlogPresent;
+    private static Boolean fluidloggedPresent;
+
+    private static synchronized boolean hasRetroFutureWaterlog() {
+        if (rfWaterlogPresent == null) {
+            rfWaterlogPresent = Launch.classLoader != null
+                    && Launch.classLoader.findResource("com/canoestudio/retrofuturecore/waterlog/Waterloggable.class") != null;
+        }
+        return rfWaterlogPresent;
+    }
+
+    private static synchronized boolean hasFluidloggedApi() {
+        if (fluidloggedPresent == null) {
+            fluidloggedPresent = Launch.classLoader != null
+                    && Launch.classLoader.findResource("git/jbredwards/fluidlogged_api/api/block/IFluidloggable.class") != null;
+        }
+        return fluidloggedPresent;
+    }
+
+    private static boolean bytesContain(byte[] hay, byte[] needle) {
+        outer:
+        for (int i = 0; i <= hay.length - needle.length; i++) {
+            for (int j = 0; j < needle.length; j++) {
+                if (hay[i + j] != needle[j]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 当安装 RetroFuture 时，为实现了 {@link mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable}
+     * 的 BetterEnd 方块动态补上 RetroFuture 的 Waterloggable 接口；安装了 Fluidlogged API 时同时补上
+     * FluidloggedWaterloggable 桥接接口（与 RetroFutureCore 的 P19 转换器等价，且不依赖两者加载顺序）。
+     * 未安装 RetroFuture 时不做任何改动，从而避免类加载失败。
+     */
+    private static byte[] injectWaterloggableIfPossible(byte[] basicClass) {
+        if (basicClass == null || !bytesContain(basicClass, BE_WATERLOGGABLE_BYTES) || !hasRetroFutureWaterlog()) {
+            return basicClass;
+        }
+        ClassReader reader = new ClassReader(basicClass);
+        String[] ifaces = reader.getInterfaces();
+        java.util.List<String> list = Arrays.asList(ifaces);
+        if (!list.contains(BE_WATERLOGGABLE)) {
+            return basicClass;
+        }
+        final boolean addWaterlog = !list.contains(RF_WATERLOGGABLE);
+        final boolean addBridge = hasFluidloggedApi() && !list.contains(RF_FLUIDLOGGED_BRIDGE);
+        if (!addWaterlog && !addBridge) {
+            return basicClass;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        reader.accept(new ClassVisitor(Opcodes.ASM5, writer) {
+            @Override
+            public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+                int extra = (addWaterlog ? 1 : 0) + (addBridge ? 1 : 0);
+                String[] more = Arrays.copyOf(interfaces, interfaces.length + extra);
+                int idx = interfaces.length;
+                if (addWaterlog) {
+                    more[idx++] = RF_WATERLOGGABLE;
+                }
+                if (addBridge) {
+                    more[idx] = RF_FLUIDLOGGED_BRIDGE;
+                }
+                super.visit(version, access, name, signature, superName, more);
+            }
+        }, 0);
+        return writer.toByteArray();
+    }
+
     @Override
     public byte[] transform(String name, String transformedName, byte[] basicClass) {
         if (basicClass == null) {
@@ -50,6 +132,7 @@ public class BetterEndTransformer implements IClassTransformer {
         }
         String className = transformedName != null ? transformedName : name;
         try {
+            basicClass = injectWaterloggableIfPossible(basicClass);
             Editor editor = editorFor(className);
             if (editor == null) {
                 return basicClass;
@@ -153,8 +236,53 @@ public class BetterEndTransformer implements IClassTransformer {
             case "net.minecraft.client.audio.MusicTicker":
                 return BetterEndTransformer::patchMusicTicker;
 
+            // ---------------- 现代末地地形/群系生成器 ----------------
+            case "git.jbredwards.nether_api.mod.common.world.WorldProviderTheEnd":
+                return BetterEndTransformer::patchNetherAPIWorldProviderTheEnd;
+
             default:
                 return null;
+        }
+    }
+
+    private static final String NETHER_API_OLD_BIOME_PROVIDER = "git/jbredwards/nether_api/mod/common/world/biome/BiomeProviderTheEnd";
+    private static final String NETHER_API_OLD_CHUNK_GENERATOR = "git/jbredwards/nether_api/mod/common/world/gen/ChunkGeneratorTheEnd";
+    private static final String BETTEREND_BIOME_PROVIDER = "mod/beethoven92/betterendforge/common/world/generator/BiomeProviderBetterEnd";
+    private static final String BETTEREND_CHUNK_GENERATOR = "mod/beethoven92/betterendforge/common/world/generator/ChunkGeneratorBetterEnd";
+
+    /**
+     * 把 Nether API 的末地 WorldProvider 创建的原版/Nether API 生成器替换为现代 BetterEnd 实现：
+     * {@code new BiomeProviderTheEnd(world)} -> {@code new BiomeProviderBetterEnd(world)}
+     * {@code new ChunkGeneratorTheEnd(...)} -> {@code new ChunkGeneratorBetterEnd(...)}
+     * 其余结构、群系注册与事件兼容保持不变。
+     */
+    private static void patchNetherAPIWorldProviderTheEnd(ClassNode cn) {
+        int replaced = 0;
+        for (MethodNode mn : cn.methods) {
+            for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof TypeInsnNode && insn.getOpcode() == Opcodes.NEW) {
+                    TypeInsnNode ti = (TypeInsnNode) insn;
+                    if (NETHER_API_OLD_BIOME_PROVIDER.equals(ti.desc)) {
+                        ti.desc = BETTEREND_BIOME_PROVIDER;
+                        replaced++;
+                    } else if (NETHER_API_OLD_CHUNK_GENERATOR.equals(ti.desc)) {
+                        ti.desc = BETTEREND_CHUNK_GENERATOR;
+                        replaced++;
+                    }
+                } else if (insn instanceof MethodInsnNode && "<init>".equals(((MethodInsnNode) insn).name)) {
+                    MethodInsnNode mi = (MethodInsnNode) insn;
+                    if (NETHER_API_OLD_BIOME_PROVIDER.equals(mi.owner)) {
+                        mi.owner = BETTEREND_BIOME_PROVIDER;
+                        replaced++;
+                    } else if (NETHER_API_OLD_CHUNK_GENERATOR.equals(mi.owner)) {
+                        mi.owner = BETTEREND_CHUNK_GENERATOR;
+                        replaced++;
+                    }
+                }
+            }
+        }
+        if (replaced == 0) {
+            LOGGER.warn("[BetterEnd] 未在 WorldProviderTheEnd 中找到可替换的生成器构造");
         }
     }
 

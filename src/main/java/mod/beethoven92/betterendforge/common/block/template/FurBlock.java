@@ -8,7 +8,7 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 import com.google.common.collect.Maps;
 
 import net.minecraft.block.Block;
@@ -38,7 +38,7 @@ import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class FurBlock extends AttachedBlock implements IShearable, Waterloggable {
+public class FurBlock extends AttachedBlock implements IShearable, BeWaterloggable {
 	private static final EnumMap<EnumFacing, AxisAlignedBB> BOUNDING_SHAPES = Maps.newEnumMap(EnumFacing.class);
 	private static final float[] STICK_CHANCES = {0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
 

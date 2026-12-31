@@ -135,7 +135,7 @@ public class TunelCaveFeature extends EndCaveFeature {
 		Set<BlockPos> remove = Sets.newHashSet();
 		caveBlocks.forEach((bpos) -> {
 			mut.setPos(bpos);
-			BetterEndCaveBiome bio = ModBiomes.getCaveBiome(random);
+			BetterEndCaveBiome bio = ModBiomes.getCaveBiomeAt(world, bpos, random);
 			int height = world.getHeight(bpos.getX(), bpos.getZ());
 			if (mut.getY() >= height) {
 				remove.add(bpos);
@@ -178,7 +178,7 @@ public class TunelCaveFeature extends EndCaveFeature {
 		ceilSets.forEach((biome, ceilPositions) -> {
 			placeCeil(world, biome, ceilPositions, random);
 		});
-		BetterEndCaveBiome biome = ModBiomes.getCaveBiome(random);
+		BetterEndCaveBiome biome = ModBiomes.getCaveBiomeAt(world, pos, random);
 		placeWalls(world, biome, caveBlocks, random);
 		fixBlocks(world, caveBlocks);
 

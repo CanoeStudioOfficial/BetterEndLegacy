@@ -44,7 +44,11 @@ public class BiomePicker
 	
 	public BetterEndBiome getBiome(Random random) 
 	{
-		return biomes.isEmpty() ? null : tree.getBiome(random.nextFloat() * maxChance);
+		if (biomes.isEmpty() || tree == null)
+		{
+			return null;
+		}
+		return tree.getBiome(random.nextFloat() * maxChance);
 	}
 	
 	public List<BetterEndBiome> getBiomes() 

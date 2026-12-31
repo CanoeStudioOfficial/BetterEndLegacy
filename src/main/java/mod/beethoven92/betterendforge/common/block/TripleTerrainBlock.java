@@ -1,6 +1,6 @@
 package mod.beethoven92.betterendforge.common.block;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
 
 import java.util.Random;
 
@@ -77,7 +77,7 @@ public class TripleTerrainBlock extends TerrainBlock {
 		IBlockState blockState = world.getBlockState(blockPos);
 		if (isMiddle(blockState)) {
 			return true;
-		} else if (Waterlogging.hasWater(world, blockPos)) {
+		} else if (WaterlogCompat.hasWater(world, blockPos)) {
 			return false;
 		} else {
 			return !blockState.isSideSolid(world, blockPos, EnumFacing.UP);

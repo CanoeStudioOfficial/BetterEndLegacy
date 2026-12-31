@@ -35,6 +35,7 @@ public class BetterEndBiome
 	private float genChance = 1;
 	
 	private final float fogDensity;
+	private final float terrainHeight;
 	private final boolean hasCaves;
 	
 	private Biome actualBiome;
@@ -47,7 +48,8 @@ public class BetterEndBiome
 		
 		id = template.getID();
 		fogDensity = 0;//Configs.BIOME_CONFIG.getFloat(id, "fog_density", template.getFogDensity());
-		genChanceUnmutable = 0;//Configs.BIOME_CONFIG.getFloat(id, "generation_chance", template.getGenChance());
+		genChanceUnmutable = template.getGenChance();
+		terrainHeight = template.getTerrainHeight();
 		hasCaves = template.hasCaves();
 		this.readNBTStructureList();
 	}
@@ -57,7 +59,8 @@ public class BetterEndBiome
 		this.biome = biome;
 		this.id = id;
 		this.fogDensity = 0;//Configs.BIOME_CONFIG.getFloat(id, "fog_density", fogDensity);
-		this.genChanceUnmutable = 0;//Configs.BIOME_CONFIG.getFloat(id, "generation_chance", genChance);
+		this.genChanceUnmutable = genChance;
+		this.terrainHeight = 0.5F;
 		this.hasCaves = hasCaves;
 		this.readNBTStructureList();
 	}
@@ -181,6 +184,11 @@ public class BetterEndBiome
 	public boolean hasCaves() 
 	{
 		return hasCaves;
+	}
+
+	public float getTerrainHeight()
+	{
+		return terrainHeight;
 	}
 	
 	protected void readNBTStructureList() 

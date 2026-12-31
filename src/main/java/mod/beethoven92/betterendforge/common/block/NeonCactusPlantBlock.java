@@ -11,7 +11,7 @@ import mod.beethoven92.betterendforge.common.block.BlockProperties.CactusBottom;
 import mod.beethoven92.betterendforge.common.block.BlockProperties.TripleShape;
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
 import mod.beethoven92.betterendforge.common.init.ModTags;
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 
 import mod.beethoven92.betterendforge.common.util.BlockHelper;
 import mod.beethoven92.betterendforge.common.util.ModMathHelper;
@@ -38,7 +38,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class NeonCactusPlantBlock extends Block implements Waterloggable {
+public class NeonCactusPlantBlock extends Block implements BeWaterloggable {
 	public static final PropertyEnum<TripleShape> SHAPE = BlockProperties.TRIPLE_SHAPE;
 	public static final PropertyEnum<CactusBottom> CACTUS_BOTTOM = BlockProperties.CACTUS_BOTTOM;
 //	public static final PropertyBool WATERLOGGED = PropertyBool.create();

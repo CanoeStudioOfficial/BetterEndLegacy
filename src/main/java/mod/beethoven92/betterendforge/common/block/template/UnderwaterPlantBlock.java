@@ -2,11 +2,10 @@ package mod.beethoven92.betterendforge.common.block.template;
 
 import java.util.Random;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
-
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
 import mod.beethoven92.betterendforge.common.init.ModTags;
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBush;
 import net.minecraft.block.IGrowable;
@@ -24,7 +23,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IShearable;
 
-public class UnderwaterPlantBlock extends BlockBush implements IGrowable, IShearable, Waterloggable {
+public class UnderwaterPlantBlock extends BlockBush implements IGrowable, IShearable, BeWaterloggable {
 	private static final AxisAlignedBB SHAPE = new AxisAlignedBB(4D/16D, 0D/16D, 4D/16D, 12D/16D, 14D/16D, 12D/16D);
 
 	public UnderwaterPlantBlock(Material material) {
@@ -71,9 +70,9 @@ public class UnderwaterPlantBlock extends BlockBush implements IGrowable, IShear
 		}
 		if (Boolean.TRUE.equals(PLACING_IN_WATER.get())) {
 			PLACING_IN_WATER.set(false);
-			if (!worldIn.isRemote && !Waterlogging.hasWater(worldIn, currentPos)) {
+			if (!worldIn.isRemote && !WaterlogCompat.hasWater(worldIn, currentPos)) {
 				// 放入流动/下落水时 RetroFutureCore 的 World 钩子只自动保留水源，这里补回含水，避免放置种子消耗水
-				Waterlogging.setWater(worldIn, currentPos, true, 2);
+				WaterlogCompat.setWater(worldIn, currentPos, true, 2);
 			}
 		}
 	}
@@ -88,8 +87,8 @@ public class UnderwaterPlantBlock extends BlockBush implements IGrowable, IShear
 		if (worldIn.isRemote || !worldIn.isBlockLoaded(pos)) {
 			return;
 		}
-		if (!Waterlogging.hasWater(worldIn, pos)) {
-			Waterlogging.setWater(worldIn, pos, true, 2);
+		if (!WaterlogCompat.hasWater(worldIn, pos)) {
+			WaterlogCompat.setWater(worldIn, pos, true, 2);
 		}
 	}
 

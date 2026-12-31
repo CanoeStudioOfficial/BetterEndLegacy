@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
 
 import mod.beethoven92.betterendforge.common.block.CrystalMossCoverBlock;
 import net.minecraft.block.Block;
@@ -146,7 +146,7 @@ public class CrystalMossCoverFeature extends WorldGenerator
 				continue;
 			}
 			IBlockState state = CrystalMossCoverBlock.of(1 << face.getIndex());
-			Waterlogging.placeKeepingWater(world, candidate, state, 3);
+			WaterlogCompat.placeKeepingWater(world, candidate, state, 3);
 			placed++;
 			if (random.nextFloat() < spreadChance)
 			{

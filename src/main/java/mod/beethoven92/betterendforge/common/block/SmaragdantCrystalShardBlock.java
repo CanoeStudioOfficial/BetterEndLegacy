@@ -4,7 +4,7 @@ import java.util.EnumMap;
 
 import com.google.common.collect.Maps;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterloggable;
+import mod.beethoven92.betterendforge.core.waterlog.BeWaterloggable;
 
 import mod.beethoven92.betterendforge.common.block.template.AttachedBlock;
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
@@ -24,7 +24,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 
-public class SmaragdantCrystalShardBlock extends AttachedBlock implements Waterloggable {
+public class SmaragdantCrystalShardBlock extends AttachedBlock implements BeWaterloggable {
 	private static final EnumMap<EnumFacing, AxisAlignedBB> BOUNDING_SHAPES = Maps.newEnumMap(EnumFacing.class);
 
 	static {

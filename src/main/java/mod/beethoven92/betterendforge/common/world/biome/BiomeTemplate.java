@@ -63,6 +63,7 @@ public class BiomeTemplate
 
 	private final ResourceLocation id;
 	private float genChance = 1F;
+	private float terrainHeight = 0.5F;
 	private boolean hasCaves = true;
 	private boolean isCaveBiome = false;
 	private ConfiguredSurfaceBuilder<?> surface;
@@ -212,6 +213,17 @@ public class BiomeTemplate
 	{
 		this.genChance = genChance;
 		return this;
+	}
+
+	public BiomeTemplate setTerrainHeight(float terrainHeight)
+	{
+		this.terrainHeight = terrainHeight;
+		return this;
+	}
+
+	public float getTerrainHeight()
+	{
+		return terrainHeight;
 	}
 
 	public BiomeTemplate addMobSpawn(Biome.SpawnListEntry entry)

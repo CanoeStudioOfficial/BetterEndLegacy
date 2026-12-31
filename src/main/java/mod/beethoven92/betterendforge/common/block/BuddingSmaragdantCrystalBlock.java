@@ -2,7 +2,7 @@ package mod.beethoven92.betterendforge.common.block;
 
 import java.util.Random;
 
-import com.canoestudio.retrofuturecore.waterlog.Waterlogging;
+import mod.beethoven92.betterendforge.common.integration.WaterlogCompat;
 
 import mod.beethoven92.betterendforge.common.block.template.AttachedBlock;
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
@@ -42,7 +42,7 @@ public class BuddingSmaragdantCrystalBlock extends BlockRotatedPillar
 		}
 		IBlockState shard = ModBlocks.SMARAGDANT_CRYSTAL_SHARD.getDefaultState()
 				.withProperty(AttachedBlock.FACING, dir);
-		Waterlogging.placeKeepingWater(worldIn, side, shard, 3);
+		WaterlogCompat.placeKeepingWater(worldIn, side, shard, 3);
 	}
 
 	/** 空气，或水源（和 26.3 的 {@code canShardGrowAtState} 一致）。 */

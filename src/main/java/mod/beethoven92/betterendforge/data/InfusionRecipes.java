@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import com.canoestudio.retrofutureupdateaquatic.phantom.PhantomContent;
-
 import mod.beethoven92.betterendforge.BetterEnd;
 import mod.beethoven92.betterendforge.common.init.ModBlocks;
 import mod.beethoven92.betterendforge.common.init.ModEnchantments;
@@ -76,10 +74,11 @@ public class InfusionRecipes {
 				addCatalyst(6, ModItems.CRYSTAL_SHARDS).
 				build(consumer, rl("enchanted_petal"));
 
-		Item phantomMembrane = PhantomContent.membrane();
+		Item phantomMembrane = BackportCompat.item("phantom_membrane");
 		if (phantomMembrane == null || phantomMembrane == Items.AIR)
 		{
-			phantomMembrane = BackportCompat.item("phantom_membrane");
+			// 未安装提供幻翼膜的 RetroFuture 时，用 1.12.2 原版恶魂之泪替代该材料。
+			phantomMembrane = Items.GHAST_TEAR;
 		}
 		if (phantomMembrane != null && phantomMembrane != Items.AIR)
 		{
